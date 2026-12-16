@@ -87,7 +87,7 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
-
+DATABASES["default"]["OPTIONS"] = {"transaction_mode": "IMMEDIATE"}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -134,3 +134,5 @@ STATICFILES_DIRS = [FRONTEND_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+
+AUTH_USER_MODEL = "accounts.User"
