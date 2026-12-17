@@ -32,6 +32,22 @@ class CustomUserAdmin(UserAdmin):
     )
 
 
-admin.site.register(
-    [UserProfile, Address, SellerProfile, SellerVerificationDocument]
-)
+from django.utils import timezone
+
+
+@admin.register(SellerProfile)
+class SellerAdmin(admin.ModelAdmin):
+    list_display = ("store_name", "user", "verification_status", "is_suspended")
+    list_filter = ("verification_status", "is_suspended")
+    actions = ["approve", "reject"]
+
+    @admin.action(description="Approve sellers")
+    def approve(self, request, queryset):
+        queryset.update(verification_status="approved", verified_at=timezone.now())
+
+    @admin.action(description="Reject sellers")
+    def reject(self, request, queryset):
+        queryset.update(verification_status="rejected", verified_at=None)
+
+
+admin.site.register([UserProfile, Address, SellerVerificationDocument])

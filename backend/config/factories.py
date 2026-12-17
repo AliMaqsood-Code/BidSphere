@@ -15,7 +15,7 @@ class MarketplaceTestCase(TestCase):
         self.owner = self.make_user("owner")
         self.buyer = self.make_user("buyer")
         self.other = self.make_user("other")
-        self.seller = SellerProfile.objects.create(user=self.owner, store_name="Shop")
+        self.seller = SellerProfile.objects.create(user=self.owner, store_name="Shop", verification_status="approved")
         self.category = Category.objects.create(name="Electronics")
 
     def make_user(self, name, **extra):

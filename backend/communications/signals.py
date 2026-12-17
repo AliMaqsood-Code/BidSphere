@@ -80,3 +80,49 @@ def new_message(sender, instance, created, **kwargs):
     others = instance.conversation.participants.exclude(pk=instance.sender_id)
     for user in others:
         notify(user, "message", "New message", instance.message_text[:100])
+
+from moderation.models import DisputeMessage
+from orders.models import CashPaymentConfirmation, ReturnRequest
+
+from .models import Review, ReviewResponse
+
+
+@receiver(post_save, sender=Review)
+def new_review(sender, instance, created, **kwargs):
+    if created:
+        notify(instance.seller.user, "order", "New review",
+               f"You received {instance.rating}/5.", order=instance.order)
+
+
+@receiver(post_save, sender=ReviewResponse)
+def new_response(sender, instance, created, **kwargs):
+    if created:
+        notify(instance.review.reviewer, "order", "Review response",
+               instance.response_text[:100], order=instance.review.order)
+
+
+@receiver(post_save, sender=CashPaymentConfirmation)
+def cash_confirmed(sender, instance, created, **kwargs):
+    if created:
+        order = instance.payment.order
+        notify(order.buyer, "order", "Payment confirmed",
+               f"Cash received for {order.order_number}.", order=order)
+
+
+@receiver(post_save, sender=ReturnRequest)
+def return_changed(sender, instance, created, **kwargs):
+    order = instance.order
+    user = order.seller.user if created else order.buyer
+    notify(user, "order", "Return request",
+           f"{order.order_number}: {instance.status}.", order=order)
+
+
+@receiver(post_save, sender=DisputeMessage)
+def dispute_reply(sender, instance, created, **kwargs):
+    if not created:
+        return
+    order = instance.dispute.order
+    for user in (order.buyer, order.seller.user):
+        if user.pk != instance.sender_id:
+            notify(user, "message", "Dispute message",
+                   instance.message_text[:100], order=order)

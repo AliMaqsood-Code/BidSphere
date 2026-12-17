@@ -20,7 +20,7 @@ class AuctionFlowTests(TestCase):
         self.user = User.objects.create_user(
             username="seller", email="seller@test.com", password="pass12345"
         )
-        self.seller = SellerProfile.objects.create(user=self.user, store_name="Shop")
+        self.seller = SellerProfile.objects.create(user=self.user, store_name="Shop", verification_status="approved")
         self.category = Category.objects.create(name="Electronics")
         self.product = self.make_product("Camera")
 

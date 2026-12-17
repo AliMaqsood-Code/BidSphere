@@ -33,13 +33,17 @@ def change_status(auction, new_status, user=None, reason="", **extra):
     )
     return auction
 
+def require_approved_seller(seller):
+    if seller.is_suspended or seller.verification_status != "approved":
+        raise ValidationError("The seller must be approved and not suspended.")
 
 def submit_for_approval(auction, user):
     if user != auction.seller.user and not user.is_staff:
         raise PermissionDenied("This is not your auction.")
     product = auction.product
-    if auction.seller.is_suspended or not product.is_active:
-        raise ValidationError("The seller or product is not eligible.")
+    require_approved_seller(auction.seller)
+    if not product.is_active:
+        raise ValidationError("The product is not active.")
     if product.product_type == "digital" and not product.digital_assets.filter(
         is_active=True, current_version__isnull=False
     ).exists():
@@ -52,6 +56,7 @@ def submit_for_approval(auction, user):
 def approve(auction, admin):
     if not admin.is_staff:
         raise PermissionDenied("Only administrators can approve.")
+    require_approved_seller(auction.seller)
     now = timezone.now()
     if auction.end_at <= now:
         raise ValidationError("The end time has already passed.")
