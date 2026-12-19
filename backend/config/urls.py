@@ -17,4 +17,5 @@ urlpatterns = [
     path("api/dashboard/admin/", dashboard.admin_stats),
     path("api/", include("promotions.urls")),
     path("api/admin/", include("moderation.admin_urls")),
+    path("", include("web.urls")),
 ]

@@ -1,0 +1,34 @@
+{% load ui %}
+<article class="auction-card" data-status="{{ card.status }}">
+  <a class="auction-card__media" href="{{ card.url }}" tabindex="-1" aria-hidden="true">
+    {% if card.image %}
+    <img src="{{ card.image }}" alt="" loading="lazy">
+    {% else %}
+    <span class="auction-card__placeholder"><i class="bi bi-image"></i></span>
+    {% endif %}
+  </a>
+  {% include "components/status_badge.html" with status=card.status overlay=True %}
+  <button class="watch-btn{% if card.watching %} is-active{% endif %}" type="button"
+          data-watch="{{ card.id }}"{% if card.demo %} data-demo="1"{% endif %}
+          aria-pressed="{% if card.watching %}true{% else %}false{% endif %}"
+          aria-label="Watch {{ card.title }}">
+    <i class="bi bi-heart icon-off"></i><i class="bi bi-heart-fill icon-on"></i>
+  </button>
+  <div class="auction-card__body">
+    <div class="auction-card__meta">
+      <span>{{ card.category }}</span>
+      {% if card.type == "digital" %}<span class="chip"><i class="bi bi-cloud-arrow-down"></i> Digital</span>{% endif %}
+    </div>
+    <h3 class="auction-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h3>
+    <div class="auction-card__stats">
+      <div>
+        <span class="stat-label">{% if card.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
+        <span class="price">{{ card.price|pkr }}</span>
+      </div>
+      <div class="text-end">
+        {% include "components/countdown.html" with status=card.status end_at=card.end_at start_at=card.start_at %}
+        <span class="stat-label">{{ card.bid_count }} bid{{ card.bid_count|pluralize }}</span>
+      </div>
+    </div>
+  </div>
+</article>

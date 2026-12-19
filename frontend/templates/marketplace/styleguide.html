@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Style guide{% endblock %}
+{% block content %}
+<div class="container-xl py-5">
+  <h1 class="mb-1">Style guide</h1>
+  <p class="muted">A preview of every shared component. Switch themes from the account menu.</p>
+
+  <h2 class="sg-title">Colour tokens</h2>
+  <div class="swatches">
+    {% for token in tokens %}
+    <div class="swatch"><span style="background: var(--{{ token }})"></span>--{{ token }}</div>
+    {% endfor %}
+  </div>
+
+  <h2 class="sg-title">Typography</h2>
+  <h1>Heading one, Manrope</h1><h2>Heading two</h2><h3>Heading three</h3>
+  <p>Body text in Inter. Prices use tabular numerals: <span class="price">{{ 1234567|pkr }}</span></p>
+  <p class="muted">Muted supporting text for metadata and hints.</p>
+
+  <h2 class="sg-title">Buttons</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-primary">Place a bid</button>
+    <button class="btn btn-outline-primary">View auction</button>
+    <button class="btn btn-success">Confirm</button>
+    <button class="btn btn-outline-danger">Cancel auction</button>
+    <button class="btn btn-primary" disabled>Unavailable</button>
+    <button class="btn btn-secondary">Secondary</button>
+  </div>
+
+  <h2 class="sg-title">Status labels</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for status in statuses %}{% include "components/status_badge.html" with status=status %}{% endfor %}
+  </div>
+
+  <h2 class="sg-title">Auction cards, grid</h2>
+  <div class="auction-grid">
+    {% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}
+  </div>
+
+  <h2 class="sg-title">Auction cards, list</h2>
+  <div class="auction-list">
+    {% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}
+  </div>
+
+  <h2 class="sg-title">Forms</h2>
+  <form class="row g-3" onsubmit="return false">
+    <div class="col-md-4"><label class="form-label" for="sg-a">Bid amount (PKR)</label>
+      <input class="form-control" id="sg-a" value="75000"><div class="form-text">Minimum bid is Rs. 74,000.</div></div>
+    <div class="col-md-4"><label class="form-label" for="sg-b">With an error</label>
+      <input class="form-control is-invalid" id="sg-b" value="abc"><div class="invalid-feedback">Enter a valid amount.</div></div>
+    <div class="col-md-4"><label class="form-label" for="sg-c">Category</label>
+      <select class="form-select" id="sg-c"><option>Phones</option><option>Watches</option></select></div>
+  </form>
+
+  <h2 class="sg-title">Feedback</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-outline-primary" id="sg-toast-ok">Success toast</button>
+    <button class="btn btn-outline-primary" id="sg-toast-err">Error toast</button>
+    <button class="btn btn-outline-primary" id="sg-confirm">Confirm dialog</button>
+  </div>
+
+  <h2 class="sg-title">Empty and loading states</h2>
+  <div class="row g-3">
+    <div class="col-md-6">{% include "components/empty_state.html" with icon="heart" title="Your watchlist is empty" text="Tap the heart on any auction to keep an eye on it." action_url="/auctions/" action_label="Browse auctions" %}</div>
+    <div class="col-md-6"><div class="skeleton" style="height:180px"></div></div>
+  </div>
+
+  <h2 class="sg-title">Table</h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Bidder</th><th>Amount</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>m***</td><td class="price">{{ 73000|pkr }}</td><td>2 min ago</td></tr>
+        <tr><td>u***</td><td class="price">{{ 72000|pkr }}</td><td>9 min ago</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("sg-toast-ok").onclick = () => BS.toast("Your bid was placed.", "success");
+  document.getElementById("sg-toast-err").onclick = () => BS.toast("That bid is too low.", "danger");
+  document.getElementById("sg-confirm").onclick = async () => {
+    const yes = await BS.confirm({title: "Cancel this auction?", body: "Bidders will be notified.", confirmText: "Cancel auction", danger: true});
+    BS.toast(yes ? "Confirmed." : "Nothing changed.", "info");
+  };
+</script>
+{% endblock %}

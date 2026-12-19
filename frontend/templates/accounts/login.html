@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <aside class="auth-side d-none d-lg-flex">
+    <p class="eyebrow">BidSphere</p>
+    <h2>Where serious collectors and everyday buyers meet.</h2>
+    <p>Track the auctions you love and never miss a closing time.</p>
+    <ul class="perks">
+      <li><i class="bi bi-lightning-charge-fill"></i> Auto-bid up to your maximum</li>
+      <li><i class="bi bi-heart-fill"></i> Watch auctions and get alerts</li>
+      <li><i class="bi bi-shield-check"></i> Verified sellers, cash on delivery</li>
+    </ul>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to bid, watch auctions and manage your orders.</p>
+      <form id="auth-form" data-auth-form="login" data-next="{{ next_url }}" novalidate>
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email address</label>
+          <input class="form-control" id="email" name="email" type="email" autocomplete="email" required>
+          <div class="invalid-feedback" data-error-for="email"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group has-validation">
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback" data-error-for="password"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">
+          <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          <span class="btn-label">Log in</span>
+        </button>
+      </form>
+      <p class="auth-switch">New to BidSphere?
+        <a href="/register/{% if next_url != '/' %}?next={{ next_url|urlencode }}{% endif %}">Create an account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}

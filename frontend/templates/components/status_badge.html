@@ -1,0 +1,4 @@
+{% load ui %}
+<span class="status status--{{ status }}{% if overlay %} status--overlay{% endif %}">
+  <i class="bi bi-{{ status|status_icon }}" aria-hidden="true"></i>{{ status|status_label }}
+</span>

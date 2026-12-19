@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Premium online auctions{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container-xl hero-inner">
+    <div class="hero-copy">
+      <span class="pill-live"><span class="dot"></span> Live auctions every day</span>
+      <h1>Rare finds. <span class="accent">Fair bids.</span><br>Delivered with trust.</h1>
+      <p class="lead">Bid on curated physical and digital items from verified sellers across Pakistan, and pay in cash when it counts.</p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-primary btn-lg" href="/auctions/">Explore auctions <i class="bi bi-arrow-right"></i></a>
+        <a class="btn btn-outline-light btn-lg" href="/register/">Create an account</a>
+      </div>
+      <ul class="trust-row">
+        <li><i class="bi bi-patch-check-fill"></i>Verified sellers</li>
+        <li><i class="bi bi-cash-coin"></i>Cash on delivery</li>
+        <li><i class="bi bi-cloud-arrow-down-fill"></i>Physical and digital</li>
+      </ul>
+    </div>
+    <div class="hero-visual d-none d-lg-block" aria-hidden="true">
+      <div class="float-card main">
+        <div class="fc-img"><i class="bi bi-camera"></i></div>
+        <div class="fc-title">Featured auction</div>
+        <div class="fc-row"><span>Current bid</span><span><i class="bi bi-clock"></i> Ends soon</span></div>
+        <div class="fc-price">Rs. 150,000</div>
+      </div>
+      <div class="float-card note">
+        <span class="ok"><i class="bi bi-check-lg"></i></span>
+        <div><strong>Bid placed</strong><div class="small" style="opacity:.75">You are the highest bidder</div></div>
+      </div>
+      <div class="float-card chip-card"><i class="bi bi-lightning-charge-fill" style="color:#5fe3b0"></i> Auto-bid enabled</div>
+    </div>
+  </div>
+</section>
+
+<section class="container-xl section">
+  <div class="section-head"><div><span class="eyebrow">Simple and fair</span><h2>How BidSphere works</h2></div></div>
+  <div class="how-grid">
+    <div class="how-step reveal"><div class="num"><i class="bi bi-search"></i></div><h3>Find something special</h3><p>Browse curated auctions or search by category, brand and price.</p></div>
+    <div class="how-step reveal"><div class="num"><i class="bi bi-hammer"></i></div><h3>Place your bid</h3><p>Bid once or set an automatic maximum and let BidSphere do the rest.</p></div>
+    <div class="how-step reveal"><div class="num"><i class="bi bi-box-seam"></i></div><h3>Win and pay in cash</h3><p>Arrange delivery or collection with the seller and pay when you receive it.</p></div>
+  </div>
+</section>
+
+{% if nav_categories %}
+<section class="container-xl section">
+  <div class="section-head">
+    <div><span class="eyebrow">Browse</span><h2>Popular categories</h2></div>
+    <a href="/auctions/">View all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="cat-tiles">
+    {% for category in nav_categories %}
+    <a class="cat-tile reveal" href="/auctions/?category={{ category.pk }}">
+      <span class="ico"><i class="bi bi-{{ category.name|category_icon }}"></i></span>
+      <span>{{ category.name }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

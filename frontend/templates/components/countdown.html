@@ -1,0 +1,9 @@
+{% load ui %}
+{% if status == "active" %}
+<span class="time-left"><i class="bi bi-clock" aria-hidden="true"></i>
+  <time class="countdown" datetime="{{ end_at|date:'c' }}" data-end="{{ end_at|date:'c' }}">{{ end_at|timeuntil }}</time></span>
+{% elif status == "scheduled" %}
+<span class="time-left"><i class="bi bi-calendar-event" aria-hidden="true"></i> Starts {{ start_at|date:"j M, g:i A" }}</span>
+{% else %}
+<span class="time-left is-closed"><i class="bi bi-lock" aria-hidden="true"></i> Bidding closed</span>
+{% endif %}
