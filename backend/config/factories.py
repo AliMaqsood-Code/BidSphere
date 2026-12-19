@@ -23,10 +23,11 @@ class MarketplaceTestCase(TestCase):
             username=name, email=f"{name}@test.com", password="pass12345", **extra
         )
 
-    def make_auction(self, name="Camera", **extra):
+    def make_auction(self, name="Camera", category=None, product_type="physical",
+                     brand=None, **extra):
         product = Product.objects.create(
-            seller=self.seller, category=self.category, name=name,
-            description="Test item", product_type="physical",
+            seller=self.seller, category=category or self.category, brand=brand,
+            name=name, description="Test item", product_type=product_type,
         )
         now = timezone.now()
         data = {

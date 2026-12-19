@@ -7,7 +7,7 @@ def card_queryset():
     return (
         Auction.objects.select_related("product__category", "seller")
         .prefetch_related("product__images")
-        .annotate(bid_count=Count("bids"))
+        .annotate(bid_count=Count("bids", distinct=True))
     )
 
 

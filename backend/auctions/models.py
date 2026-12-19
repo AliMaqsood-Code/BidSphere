@@ -4,7 +4,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 
 from accounts.models import SellerProfile
-from catalog.models import Product
+from catalog.models import Product, unique_slug
 
 User = settings.AUTH_USER_MODEL
 
@@ -55,6 +55,7 @@ class Auction(models.Model):
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="won_auctions",
     )
+    is_featured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -192,3 +193,24 @@ class AuctionReport(models.Model):
 
     def __str__(self):
         return f"{self.auction}: {self.reason}"
+
+class Collection(models.Model):
+    title = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140, unique=True, blank=True)
+    description = models.TextField(blank=True)
+    cover_image = models.ImageField(upload_to="collections/", blank=True)
+    auctions = models.ManyToManyField(Auction, blank=True, related_name="collections")
+    is_active = models.BooleanField(default=True)
+    display_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["display_order", "title"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self, self.title, 140)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.title

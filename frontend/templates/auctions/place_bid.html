@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load ui static %}
+{% block title %}Place a bid · {{ auction.title }}{% endblock %}
+{% block content %}
+<div class="container-xl pb-5" id="bid-page" data-id="{{ auction.pk }}" data-min="{{ min_bid|stringformat:'s' }}"
+     data-step="{{ auction.minimum_increment|stringformat:'s' }}" data-title="{{ auction.title }}">
+  {% include "includes/breadcrumbs.html" %}
+  <div class="page-head"><span class="eyebrow">Secure bidding</span><h1>Place your bid</h1></div>
+
+  <div class="bid-layout">
+    <section class="bid-card">
+      <div class="bid-summary">
+        <span class="bid-summary__img">{% if image %}<img src="{{ image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+        <div>
+          <h2 class="h5 mb-1"><a href="/auctions/{{ auction.pk }}/">{{ auction.title }}</a></h2>
+          <span class="muted small">Sold by {{ auction.seller.store_name }}</span>
+        </div>
+      </div>
+
+      <div class="standing is-{{ standing }}" id="standing" role="status"{% if not standing %} hidden{% endif %}>
+        <i class="bi bi-{% if standing == 'leading' %}trophy-fill{% else %}exclamation-circle-fill{% endif %}"></i>
+        <span>{% if standing == "leading" %}You are the highest bidder.{% elif standing == "outbid" %}You have been outbid.{% endif %}</span>
+      </div>
+
+      {% if blocked %}
+      <div class="alert alert-warning mt-3" role="alert"><i class="bi bi-info-circle"></i> {{ blocked }}</div>
+      <a class="btn btn-primary" href="/auctions/{{ auction.pk }}/">Back to the auction</a>
+      {% else %}
+      <div class="bid-figures">
+        <div><span class="stat-label">{% if bid_count %}Current bid{% else %}Starting price{% endif %}</span><div class="price" data-live="price">{{ auction.current_price|pkr }}</div></div>
+        <div><span class="stat-label">Minimum bid</span><div class="price accent" data-live="min">{{ min_bid|pkr }}</div></div>
+      </div>
+
+      <form id="bid-form" novalidate>
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <label class="form-label" for="amount">Your bid (PKR)</label>
+        <div class="input-group input-group-lg has-validation">
+          <span class="input-group-text">Rs.</span>
+          <input class="form-control" id="amount" name="amount" type="number" inputmode="decimal" min="0" step="1" value="{{ min_bid|stringformat:'s' }}" required aria-describedby="amount-help">
+          <div class="invalid-feedback" data-error-for="amount"></div>
+        </div>
+        <div class="form-text" id="amount-help">Enter <strong data-live="min-text">{{ min_bid|pkr }}</strong> or more. Bids cannot be withdrawn.</div>
+        <div class="quick-bids" id="quick-bids" aria-label="Quick amounts"></div>
+        <button class="btn btn-primary btn-lg w-100 mt-3" type="submit">
+          <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          <span class="btn-label">Review bid</span>
+        </button>
+      </form>
+
+      <div class="bid-result d-none" id="bid-result" role="status"></div>
+
+      <details class="auto-card"{% if auto %} open{% endif %}>
+        <summary><i class="bi bi-lightning-charge-fill"></i> Automatic bidding</summary>
+        <p class="muted small">Set a maximum and BidSphere bids for you, one increment at a time, only as far as needed.{% if auto %} Your current maximum is <strong>{{ auto.maximum_amount|pkr }}</strong>.{% endif %}</p>
+        <form id="auto-form" novalidate>
+          <div class="alert alert-danger form-alert d-none" role="alert"></div>
+          <label class="form-label" for="maximum">Your maximum (PKR)</label>
+          <div class="input-group has-validation">
+            <span class="input-group-text">Rs.</span>
+            <input class="form-control" id="maximum" name="maximum" type="number" inputmode="decimal" min="0" step="1" required>
+            <button class="btn btn-outline-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save</button>
+            <div class="invalid-feedback" data-error-for="maximum"></div>
+          </div>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+
+    <aside class="bid-card bid-side">
+      <h2 class="side-title">Auction summary</h2>
+      <dl class="panel-stats">
+        <div><dt>Time left</dt><dd>{% include "components/countdown.html" with status=auction.status end_at=auction.end_at start_at=auction.start_at %}</dd></div>
+        <div><dt>Bids so far</dt><dd data-live="count">{{ bid_count }}</dd></div>
+        <div><dt>Increment</dt><dd>{{ auction.minimum_increment|pkr }}</dd></div>
+        <div><dt>Ends</dt><dd>{{ auction.end_at|date:"j M Y, g:i A" }}</dd></div>
+      </dl>
+      <ul class="plain-list terms">
+        <li><i class="bi bi-shield-check"></i> The server checks every bid, even if the clock on your screen says there is time left.</li>
+        <li><i class="bi bi-cash-coin"></i> You pay the seller in cash if you win.</li>
+      </ul>
+      <a href="/auctions/{{ auction.pk }}/">&larr; Back to the auction</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/bid.js' %}"></script>{% endblock %}

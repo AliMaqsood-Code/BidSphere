@@ -18,13 +18,25 @@
         <li><i class="bi bi-cloud-arrow-down-fill"></i>Physical and digital</li>
       </ul>
     </div>
-    <div class="hero-visual d-none d-lg-block" aria-hidden="true">
+    <div class="hero-visual d-none d-lg-block"{% if not hero %} aria-hidden="true"{% endif %}>
+      {% if hero %}
+      <a class="float-card main" href="{{ hero.url }}" aria-label="Featured auction: {{ hero.title }}">
+        <div class="fc-img">{% if hero.image %}<img src="{{ hero.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</div>
+        <div class="fc-title">{{ hero.title }}</div>
+        <div class="fc-row">
+          <span>Current bid</span>
+          {% include "components/countdown.html" with status=hero.status end_at=hero.end_at start_at=hero.start_at %}
+        </div>
+        <div class="fc-price">{{ hero.price|pkr }}</div>
+      </a>
+      {% else %}
       <div class="float-card main">
         <div class="fc-img"><i class="bi bi-camera"></i></div>
         <div class="fc-title">Featured auction</div>
         <div class="fc-row"><span>Current bid</span><span><i class="bi bi-clock"></i> Ends soon</span></div>
         <div class="fc-price">Rs. 150,000</div>
       </div>
+      {% endif %}
       <div class="float-card note">
         <span class="ok"><i class="bi bi-check-lg"></i></span>
         <div><strong>Bid placed</strong><div class="small" style="opacity:.75">You are the highest bidder</div></div>
@@ -34,17 +46,32 @@
   </div>
 </section>
 
-<section class="container-xl section">
-  <div class="section-head"><div><span class="eyebrow">Simple and fair</span><h2>How BidSphere works</h2></div></div>
-  <div class="how-grid">
-    <div class="how-step reveal"><div class="num"><i class="bi bi-search"></i></div><h3>Find something special</h3><p>Browse curated auctions or search by category, brand and price.</p></div>
-    <div class="how-step reveal"><div class="num"><i class="bi bi-hammer"></i></div><h3>Place your bid</h3><p>Bid once or set an automatic maximum and let BidSphere do the rest.</p></div>
-    <div class="how-step reveal"><div class="num"><i class="bi bi-box-seam"></i></div><h3>Win and pay in cash</h3><p>Arrange delivery or collection with the seller and pay when you receive it.</p></div>
+{% if ending %}
+{% include "includes/auction_section.html" with section_id="ending-soon" eyebrow="Don't miss out" title="Ending soon" cards=ending link="/auctions/?sort=ending" %}
+{% endif %}
+
+{% if collections %}
+<section class="container-xl section" id="collections">
+  <div class="section-head">
+    <div><span class="eyebrow">Curated for you</span><h2>Collections</h2></div>
+    <a href="/collections/">All collections <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="collection-grid">
+    {% for tile in collections %}{% include "components/collection_tile.html" %}{% endfor %}
   </div>
 </section>
+{% endif %}
+
+{% if featured %}
+{% include "includes/auction_section.html" with section_id="featured" eyebrow="Editor's choice" title="Featured auctions" cards=featured link="/auctions/" %}
+{% endif %}
+
+{% if newest %}
+{% include "includes/auction_section.html" with section_id="newly-listed" eyebrow="Just in" title="Newly listed" cards=newest link="/auctions/?sort=newest" %}
+{% endif %}
 
 {% if nav_categories %}
-<section class="container-xl section">
+<section class="container-xl section" id="categories">
   <div class="section-head">
     <div><span class="eyebrow">Browse</span><h2>Popular categories</h2></div>
     <a href="/auctions/">View all <i class="bi bi-arrow-right"></i></a>
@@ -59,4 +86,30 @@
   </div>
 </section>
 {% endif %}
+
+{% if physical %}
+{% include "includes/auction_section.html" with section_id="physical" eyebrow="Things you can hold" title="Physical products" cards=physical link="/auctions/?type=physical" %}
+{% endif %}
+
+{% if digital %}
+{% include "includes/auction_section.html" with section_id="digital" eyebrow="Delivered instantly" title="Digital products" cards=digital link="/auctions/?type=digital" %}
+{% endif %}
+
+{% if sellers %}
+<section class="container-xl section" id="top-sellers">
+  <div class="section-head"><div><span class="eyebrow">Trusted stores</span><h2>Top-rated sellers</h2></div></div>
+  <div class="seller-grid">
+    {% for seller in sellers %}{% include "components/seller_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="container-xl section">
+  <div class="section-head"><div><span class="eyebrow">Simple and fair</span><h2>How BidSphere works</h2></div></div>
+  <div class="how-grid">
+    <div class="how-step reveal"><div class="num"><i class="bi bi-search"></i></div><h3>Find something special</h3><p>Browse curated auctions or search by category, brand and price.</p></div>
+    <div class="how-step reveal"><div class="num"><i class="bi bi-hammer"></i></div><h3>Place your bid</h3><p>Bid once or set an automatic maximum and let BidSphere do the rest.</p></div>
+    <div class="how-step reveal"><div class="num"><i class="bi bi-box-seam"></i></div><h3>Win and pay in cash</h3><p>Arrange delivery or collection with the seller and pay when you receive it.</p></div>
+  </div>
+</section>
 {% endblock %}

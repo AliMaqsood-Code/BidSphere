@@ -1,0 +1,7 @@
+<a class="collection-tile reveal" href="/collections/{{ tile.slug }}/">
+  {% if tile.cover %}<img src="{{ tile.cover }}" alt="" loading="lazy">{% else %}<span class="collection-tile__empty"><i class="bi bi-stars"></i></span>{% endif %}
+  <span class="collection-tile__body">
+    <strong>{{ tile.title }}</strong>
+    <span>{{ tile.count }} auction{{ tile.count|pluralize }}</span>
+  </span>
+</a>

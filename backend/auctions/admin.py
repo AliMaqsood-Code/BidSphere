@@ -10,6 +10,7 @@ from .models import (
     AuctionReport,
     AuctionStatusHistory,
     AuctionWatchlist,
+    Collection,
 )
 
 
@@ -25,8 +26,8 @@ class HistoryInline(admin.TabularInline):
 
 @admin.register(Auction)
 class AuctionAdmin(admin.ModelAdmin):
-    list_display = ("title", "seller", "status", "current_price", "start_at", "end_at")
-    list_filter = ("status",)
+    list_display = ("title", "seller", "status", "is_featured", "current_price", "start_at", "end_at")
+    list_filter = ("status", "is_featured")
     search_fields = ("title",)
     readonly_fields = ("status", "current_price", "approved_by", "approved_at", "winner")
     inlines = [HistoryInline]
@@ -62,6 +63,11 @@ class AnswerInline(admin.StackedInline):
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ("auction", "asked_by", "is_visible", "created_at")
     inlines = [AnswerInline]
+
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_active", "display_order")
+    filter_horizontal = ("auctions",)
 
 
 admin.site.register([AuctionExtension, AuctionWatchlist, AuctionReport])

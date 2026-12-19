@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ seller.store_name }}{% endblock %}
+{% block content %}
+<div class="container-xl pb-5">
+  {% include "includes/breadcrumbs.html" %}
+  <section class="seller-hero">
+    <span class="seller-card__logo big">{% if seller.store_logo %}<img src="{{ seller.store_logo.url }}" alt="">{% else %}<i class="bi bi-shop"></i>{% endif %}</span>
+    <div class="flex-grow-1">
+      <h1>{{ seller.store_name }} <i class="bi bi-patch-check-fill verified" title="Verified seller"></i></h1>
+      {% if seller.store_description %}<p class="muted mb-2">{{ seller.store_description }}</p>{% endif %}
+      <div class="seller-stats">
+        <span>{% if stats.n %}{{ stats.avg|stars }} <strong>{{ stats.avg|floatformat:1 }}</strong> ({{ stats.n }} review{{ stats.n|pluralize }}){% else %}No reviews yet{% endif %}</span>
+        <span><i class="bi bi-bag-check"></i> {{ sold }} item{{ sold|pluralize }} sold</span>
+        <span><i class="bi bi-calendar3"></i> Member since {{ seller.created_at|date:"Y" }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="seller-auctions">
+    <div class="section-head"><div><span class="eyebrow">Open now</span><h2>Live auctions</h2></div></div>
+    {% if cards %}
+    <div class="auction-grid">{% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}</div>
+    {% else %}
+    {% include "components/empty_state.html" with icon="hammer" title="No live auctions right now" text="This seller has nothing open for bidding at the moment." action_url="/auctions/" action_label="Browse auctions" %}
+    {% endif %}
+  </section>
+
+  <section class="section" id="seller-reviews">
+    <div class="section-head"><div><span class="eyebrow">Buyer feedback</span><h2>Reviews</h2></div></div>
+    {% for review in reviews %}
+    <article class="review">
+      <div class="d-flex justify-content-between flex-wrap gap-1">
+        <span>{{ review.rating|stars }} <strong class="ms-1">{{ review.who }}</strong></span>
+        <span class="muted small">{{ review.created_at|ago }}</span>
+      </div>
+      {% if review.comment %}<p class="mb-1">{{ review.comment }}</p>{% endif %}
+      {% if review.response %}<p class="review-reply"><i class="bi bi-arrow-return-right"></i> <strong>Seller reply:</strong> {{ review.response }}</p>{% endif %}
+    </article>
+    {% empty %}
+    <p class="muted">No reviews yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

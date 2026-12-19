@@ -32,6 +32,7 @@ def bids(request, pk):
     return JsonResponse({"results": [
         {
             "bidder": f"{bid.bidder.username[:1]}***",
+            "mine": request.user.is_authenticated and bid.bidder_id == request.user.pk,
             "amount": bid.amount,
             "automatic": bid.is_automatic,
             "created_at": bid.created_at,

@@ -23,6 +23,7 @@ from auctions.models import (
     AuctionQuestion,
     AuctionReport,
     AuctionWatchlist,
+    Collection,
 )
 from bidding import services as bids_svc
 from bidding.models import BidderRestriction
@@ -184,6 +185,7 @@ class Command(BaseCommand):
             self.make_promotions()
             self.make_searches()
             self.make_auctions()
+            self.make_collections()
             self.make_social()
             self.make_moderation()
         self.summary()
@@ -692,3 +694,23 @@ class Command(BaseCommand):
         self.stdout.write("  Moderator:     demo.moderator@bidsphere.test")
         self.stdout.write("  Sellers:       ali.khan@bidsphere.test (and the others)")
         self.stdout.write("  Buyers:        usman.tariq@bidsphere.test (and the others)")
+
+    def make_collections(self):
+        a = self.a
+        Auction.objects.filter(
+            pk__in=[a[k].pk for k in ("iphone", "macbook", "sony", "galaxy")]
+        ).update(is_featured=True)
+        sets = [
+            ("Collector's Picks", "Hand-picked finds with history and character.",
+             ["desk", "vinyl", "compass", "seiko"]),
+            ("Ending This Week", "Last chance to place a bid.",
+             ["galaxy", "iphone", "macbook"]),
+            ("Digital Downloads", "Ebooks, templates and tools, delivered instantly.",
+             ["ebook", "presets", "resume"]),
+        ]
+        for order, (title, text, keys) in enumerate(sets):
+            collection = Collection.objects.create(
+                title=title, description=text, display_order=order,
+                cover_image=self.image(title),
+            )
+            collection.auctions.set([a[k] for k in keys])

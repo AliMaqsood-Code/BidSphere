@@ -1,0 +1,8 @@
+<a class="seller-card reveal" href="/sellers/{{ seller.pk }}/">
+  <span class="seller-card__logo">{% if seller.store_logo %}<img src="{{ seller.store_logo.url }}" alt="" loading="lazy">{% else %}<i class="bi bi-shop"></i>{% endif %}</span>
+  <span class="seller-card__body">
+    <strong>{{ seller.store_name }} <i class="bi bi-patch-check-fill verified" title="Verified seller"></i></strong>
+    <span class="rating"><i class="bi bi-star-fill"></i> {{ seller.avg|floatformat:1 }}
+      <span class="muted">({{ seller.n }} review{{ seller.n|pluralize }})</span></span>
+  </span>
+</a>

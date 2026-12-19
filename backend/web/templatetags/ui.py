@@ -1,6 +1,8 @@
 from decimal import Decimal, InvalidOperation
 
 from django import template
+from django.utils import timezone
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -53,3 +55,27 @@ def status_icon(status):
 @register.filter
 def startswith(value, prefix):
     return str(value).startswith(prefix)
+
+@register.filter
+def ago(value):
+    seconds = int((timezone.now() - value).total_seconds())
+    if seconds < 60:
+        return "just now"
+    if seconds < 3600:
+        return f"{seconds // 60} min ago"
+    if seconds < 86400:
+        return f"{seconds // 3600} h ago"
+    return f"{seconds // 86400} d ago"
+
+
+@register.filter
+def stars(value):
+    try:
+        filled = round(float(value))
+    except (TypeError, ValueError):
+        filled = 0
+    icons = "".join(
+        f'<i class="bi bi-star{"-fill" if number < filled else ""}"></i>'
+        for number in range(5)
+    )
+    return mark_safe(f'<span class="stars" aria-label="{filled} out of 5">{icons}</span>')

@@ -4,6 +4,9 @@ from django.db.models import Q
 from django.http import JsonResponse
 
 from config.api import api_view, error, require_seller, text, to_int
+from django.utils import timezone
+
+from bidding import services as bidding_services
 
 from . import services
 from .models import Auction, AuctionAnswer, AuctionQuestion, AuctionWatchlist
@@ -155,3 +158,21 @@ def answer(request, pk):
     reply.full_clean()
     reply.save()
     return JsonResponse({"id": reply.pk}, status=201)
+
+@api_view(["GET"], login=False)
+def live(request, pk):
+    auction = visible_auction(request.user, pk)
+    user = request.user
+    leader = bidding_services.top_bid(auction)
+    signed_in = user.is_authenticated
+    return JsonResponse({
+        "status": auction.status,
+        "current_price": auction.current_price,
+        "minimum_bid": bidding_services.next_minimum(auction),
+        "bid_count": auction.bids.count(),
+        "start_at": auction.start_at,
+        "end_at": auction.end_at,
+        "is_leading": bool(signed_in and leader and leader.bidder_id == user.pk),
+        "has_bid": bool(signed_in and auction.bids.filter(bidder=user).exists()),
+        "server_time": timezone.now(),
+    })

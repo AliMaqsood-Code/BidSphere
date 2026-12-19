@@ -226,4 +226,15 @@ window.BS = window.BS || {};
     });
   };
   BS.reveal();
+
+  BS.poll = (fn, ms = 5000) => {
+    let busy = false;
+    const run = async () => {
+      if (busy || document.hidden) return;
+      busy = true;
+      try { await fn(); } finally { busy = false; }
+    };
+    setInterval(run, ms);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+  };
 })();

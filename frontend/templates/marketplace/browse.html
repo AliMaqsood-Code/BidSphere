@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load ui static %}
+{% block title %}{% if filters.q %}Results for “{{ filters.q }}”{% else %}Browse auctions{% endif %}{% endblock %}
+{% block content %}
+<div class="container-xl pb-4">
+  {% include "includes/breadcrumbs.html" %}
+  <div class="page-head">
+    <span class="eyebrow">Marketplace</span>
+    <h1>{% if filters.q %}Results for “{{ filters.q }}”{% else %}Browse auctions{% endif %}</h1>
+    <p class="muted mb-0">Live bidding on physical and digital items. Every price is in PKR.</p>
+  </div>
+
+  <div class="browse-layout">
+    <div class="offcanvas-lg offcanvas-start filters-panel" tabindex="-1" id="filters" aria-labelledby="filters-title">
+      <div class="offcanvas-header">
+        <h2 class="offcanvas-title h5" id="filters-title">Filters</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <form class="filters-card" id="filter-form" method="get" action="/auctions/">
+          <input type="hidden" name="q" value="{{ filters.q }}">
+
+          <div class="filter-group">
+            <span class="filter-title">Status</span>
+            <div class="seg" role="radiogroup" aria-label="Auction status">
+              {% for value, label in status_options %}
+              <input class="btn-check" type="radio" name="status" id="st-{{ value }}" value="{{ value }}"{% if filters.status == value %} checked{% endif %}>
+              <label class="btn btn-outline-primary" for="st-{{ value }}">{{ label }}</label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-title" for="f-category">Category</label>
+            <select class="form-select" id="f-category" name="category">
+              <option value="">All categories</option>
+              {% for c in categories %}
+              <option value="{{ c.id }}"{% if filters.category == c.id %} selected{% endif %}>{% if c.depth %}— {% endif %}{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-title">Product type</span>
+            <div class="seg" role="radiogroup" aria-label="Product type">
+              {% for value, label in type_options %}
+              <input class="btn-check" type="radio" name="type" id="ty-{{ value|default:'all' }}" value="{{ value }}"{% if filters.type == value %} checked{% endif %}>
+              <label class="btn btn-outline-primary" for="ty-{{ value|default:'all' }}">{{ label }}</label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-title" for="f-condition">Condition</label>
+            <select class="form-select" id="f-condition" name="condition">
+              <option value="">Any condition</option>
+              {% for value, label in conditions %}
+              <option value="{{ value }}"{% if filters.condition == value %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          {% if brands %}
+          <div class="filter-group">
+            <label class="filter-title" for="f-brand">Brand</label>
+            <select class="form-select" id="f-brand" name="brand">
+              <option value="">Any brand</option>
+              {% for b in brands %}
+              <option value="{{ b.pk }}"{% if filters.brand == b.pk %} selected{% endif %}>{{ b.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          <div class="filter-group">
+            <span class="filter-title">Price range (PKR)</span>
+            <div class="d-flex align-items-center gap-2">
+              <label class="visually-hidden" for="f-min">Minimum price</label>
+              <input class="form-control" id="f-min" name="min" type="number" min="0" inputmode="numeric" placeholder="Min" value="{{ filters.min }}">
+              <span class="muted">to</span>
+              <label class="visually-hidden" for="f-max">Maximum price</label>
+              <input class="form-control" id="f-max" name="max" type="number" min="0" inputmode="numeric" placeholder="Max" value="{{ filters.max }}">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 pt-2">
+            <button class="btn btn-primary flex-fill" type="submit">Apply filters</button>
+            <a class="btn btn-outline-secondary" href="{{ clear_url }}">Clear</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <section aria-label="Results">
+      <div class="toolbar">
+        <div class="count"><strong>{{ total }}</strong> result{{ total|pluralize }}</div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">
+            <i class="bi bi-sliders"></i> Filters{% if active_filters %} ({{ active_filters }}){% endif %}
+          </button>
+          <label class="visually-hidden" for="sort">Sort by</label>
+          <select class="form-select sort-select" id="sort" name="sort" form="filter-form" data-autosubmit>
+            {% for value, label in sort_options %}
+            <option value="{{ value }}"{% if filters.sort == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <div class="view-toggle" role="group" aria-label="Layout">
+            <button type="button" data-view-toggle="grid" aria-label="Grid view" aria-pressed="true"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button type="button" data-view-toggle="list" aria-label="List view" aria-pressed="false"><i class="bi bi-list-ul"></i></button>
+          </div>
+        </div>
+      </div>
+
+      {% if cards %}
+      <div id="results" class="auction-grid">
+        {% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}
+      </div>
+      {% include "includes/pagination.html" %}
+      {% else %}
+      <div id="results">
+        {% include "components/empty_state.html" with icon="search" title="No auctions match your filters" text="Try removing a filter or searching for something else." action_url=clear_url action_label="Clear filters" %}
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/browse.js' %}"></script>{% endblock %}

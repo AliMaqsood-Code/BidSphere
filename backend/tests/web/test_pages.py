@@ -88,3 +88,13 @@ class PageTests(MarketplaceTestCase):
         for url in ["/login/", "/register/"]:
             self.assertIn('class="page-auth"', self.html(url))
         self.assertNotIn("page-auth", self.html("/"))
+
+    def test_ago_and_stars_filters(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from web.templatetags.ui import ago, stars
+        self.assertEqual(ago(timezone.now() - timedelta(minutes=5, seconds=3)), "5 min ago")
+        self.assertEqual(ago(timezone.now()), "just now")
+        self.assertEqual(str(stars(4)).count("bi-star-fill"), 4)

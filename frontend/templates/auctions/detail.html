@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% load ui static %}
+{% block title %}{{ auction.title }}{% endblock %}
+{% block content %}
+<div class="container-xl pb-5" id="auction" data-id="{{ auction.pk }}" data-status="{{ auction.status }}"
+     data-count="{{ bid_count }}" data-end="{{ auction.end_at|date:'c' }}"
+     data-has-bid="{% if has_bid %}1{% else %}0{% endif %}"
+     data-leading="{% if standing == 'leading' %}1{% else %}0{% endif %}">
+  {% include "includes/breadcrumbs.html" %}
+
+  {% if hidden_state %}
+  <div class="alert alert-warning d-flex gap-2 align-items-center" role="status">
+    <i class="bi bi-eye-slash"></i>
+    <span>Only you and moderators can see this auction. It is currently <strong>{{ auction.status|status_label|lower }}</strong>.</span>
+  </div>
+  {% endif %}
+
+  <header class="detail-head">
+    <span class="eyebrow">{{ product.category.name }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</span>
+    <h1>{{ auction.title }}</h1>
+    <div class="detail-meta">
+      {% include "components/status_badge.html" with status=auction.status %}
+      {% if product.product_type == "digital" %}<span class="chip"><i class="bi bi-cloud-arrow-down"></i> Digital product</span>{% endif %}
+      {% if product.condition %}<span>Condition: {{ product.get_condition_display }}</span>{% endif %}
+      <span>Sold by <a href="/sellers/{{ auction.seller.pk }}/">{{ auction.seller.store_name }}</a></span>
+    </div>
+  </header>
+
+  <div class="detail-grid">
+    <div class="gallery">
+      {% if images %}
+      <button type="button" class="gallery-main" id="gallery-main" aria-label="Open image full screen">
+        <img src="{{ images.0.url }}" alt="{{ images.0.alt }}">
+        <span class="zoom"><i class="bi bi-arrows-fullscreen"></i></span>
+      </button>
+      {% if images|length > 1 %}
+      <div class="gallery-thumbs">
+        {% for image in images %}
+        <button type="button" class="thumb{% if forloop.first %} is-active{% endif %}" data-src="{{ image.url }}" data-alt="{{ image.alt }}" aria-label="Show photo {{ forloop.counter }}">
+          <img src="{{ image.url }}" alt="" loading="lazy">
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="gallery-empty"><i class="bi bi-image"></i></div>
+      {% endif %}
+    </div>
+
+    <aside class="bid-panel" aria-label="Bidding panel">
+      <div class="bid-panel__top">
+        {% include "components/status_badge.html" with status=auction.status %}
+        {% if is_open %}{% include "components/countdown.html" with status=auction.status end_at=auction.end_at start_at=auction.start_at %}{% endif %}
+      </div>
+
+      <span class="stat-label" data-live="price-label">{% if auction.status == "sold" %}Final price{% elif bid_count %}Current bid{% else %}Starting price{% endif %}</span>
+      <div class="bid-panel__price" data-live="price">{{ auction.current_price|pkr }}</div>
+      <p class="bid-panel__sub">
+        <i class="bi bi-people"></i> <span data-live="count">{{ bid_count }}</span> bid{{ bid_count|pluralize }}
+        {% if auction.reserve_price %}
+        <span class="reserve {% if reserve_met %}is-met{% endif %}">
+          <i class="bi bi-{% if reserve_met %}check-circle-fill{% else %}circle{% endif %}"></i>
+          {% if reserve_met %}Reserve price met{% else %}Reserve not yet met{% endif %}
+        </span>
+        {% endif %}
+      </p>
+
+      <div class="standing is-{{ standing }}" id="standing" role="status"{% if not standing %} hidden{% endif %}>
+        <i class="bi bi-{% if standing == 'leading' %}trophy-fill{% else %}exclamation-circle-fill{% endif %}"></i>
+        <span>{% if standing == "leading" %}You are the highest bidder.{% elif standing == "outbid" %}You have been outbid.{% endif %}</span>
+      </div>
+
+      <dl class="panel-stats">
+        {% if is_open %}<div><dt>Minimum next bid</dt><dd data-live="min">{{ min_bid|pkr }}</dd></div>{% endif %}
+        <div><dt>Bid increment</dt><dd>{{ auction.minimum_increment|pkr }}</dd></div>
+        <div><dt>{% if is_open %}Ends{% elif auction.status == "scheduled" %}Starts{% else %}Ended{% endif %}</dt>
+          <dd>{% if auction.status == "scheduled" %}{{ auction.start_at|date:"j M Y, g:i A" }}{% else %}{{ auction.end_at|date:"j M Y, g:i A" }}{% endif %}</dd></div>
+      </dl>
+
+      {% if is_open and is_seller %}
+      <button class="btn btn-secondary btn-lg w-100" disabled>You can't bid on your own auction</button>
+      {% elif is_open %}
+      <a class="btn btn-primary btn-lg w-100" href="/auctions/{{ auction.pk }}/bid/">Place a bid</a>
+      {% if not user.is_authenticated %}<p class="form-text text-center mt-2 mb-0">You will be asked to log in first.</p>{% endif %}
+      {% elif auction.status == "scheduled" %}
+      <button class="btn btn-secondary btn-lg w-100" disabled>Bidding opens {{ auction.start_at|date:"j M, g:i A" }}</button>
+      {% elif auction.status == "sold" %}
+      <div class="closed-note"><i class="bi bi-check-circle"></i> Sold. Bidding has closed.</div>
+      {% elif auction.status == "unsold" %}
+      <div class="closed-note"><i class="bi bi-dash-circle"></i> This auction ended without a winning bid.</div>
+      {% elif auction.status == "cancelled" %}
+      <div class="closed-note"><i class="bi bi-slash-circle"></i> This auction was cancelled.</div>
+      {% elif auction.status == "active" or auction.status == "ended" %}
+      <div class="closed-note"><i class="bi bi-lock"></i> Bidding closed. The final result is being confirmed.</div>
+      {% else %}
+      <div class="closed-note"><i class="bi bi-hourglass-split"></i> Not open for bidding.</div>
+      {% endif %}
+
+      <div class="panel-actions">
+        <button class="btn btn-outline-secondary watch-inline{% if watching %} is-active{% endif %}" type="button" data-watch="{{ auction.pk }}" aria-pressed="{% if watching %}true{% else %}false{% endif %}">
+          <i class="bi bi-heart icon-off"></i><i class="bi bi-heart-fill icon-on"></i>
+          <span class="label-off">Watch</span><span class="label-on">Watching</span>
+        </button>
+        {% if user.is_authenticated %}
+        <button class="btn btn-link text-muted" type="button" data-bs-toggle="modal" data-bs-target="#report-modal"><i class="bi bi-flag"></i> Report</button>
+        {% else %}
+        <a class="btn btn-link text-muted" href="/login/?next={{ request.path|urlencode }}"><i class="bi bi-flag"></i> Report</a>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+
+  <nav class="anchor-nav" aria-label="Page sections">
+    <a href="#description">Description</a>
+    {% if attributes %}<a href="#specs">Specifications</a>{% endif %}
+    <a href="#bids">Bids</a>
+    <a href="#delivery">Delivery and terms</a>
+    <a href="#questions">Questions</a>
+  </nav>
+
+  <div class="detail-body">
+    <div class="detail-main">
+      <section class="block" id="description">
+        <h2>Description</h2>
+        {{ product.description|linebreaks }}
+        {% if auction.description %}{{ auction.description|linebreaks }}{% endif %}
+      </section>
+
+      {% if attributes or product.condition %}
+      <section class="block" id="specs">
+        <h2>Specifications</h2>
+        <dl class="spec-grid">
+          {% if product.condition %}<div><dt>Condition</dt><dd>{{ product.get_condition_display }}</dd></div>{% endif %}
+          {% if product.brand %}<div><dt>Brand</dt><dd>{{ product.brand.name }}</dd></div>{% endif %}
+          <div><dt>Type</dt><dd>{{ product.get_product_type_display }}</dd></div>
+          {% for item in attributes %}<div><dt>{{ item.name }}</dt><dd>{{ item.value }}</dd></div>{% endfor %}
+        </dl>
+      </section>
+      {% endif %}
+
+      <section class="block" id="bids">
+        <h2>Bid history <span class="muted fs-6">(<span data-live="count2">{{ bid_count }}</span>)</span></h2>
+        <div class="table-responsive">
+          <table class="table align-middle bid-table">
+            <thead><tr><th>Bidder</th><th>Amount</th><th>When</th></tr></thead>
+            <tbody id="bids-recent">
+              {% for row in recent %}
+              <tr{% if row.mine %} class="is-mine"{% endif %}><td class="bidder">{{ row.bidder }}</td><td class="price">{{ row.amount|pkr }}{% if row.automatic %} <span class="chip">auto</span>{% endif %}</td><td>{{ row.created_at|ago }}</td></tr>
+              {% empty %}
+              <tr class="empty-row"><td colspan="3" class="muted">No bids yet. Be the first to bid.</td></tr>
+              {% endfor %}
+            </tbody>
+            <tbody id="bids-more" class="collapse">
+              {% for row in more %}
+              <tr{% if row.mine %} class="is-mine"{% endif %}><td class="bidder">{{ row.bidder }}</td><td class="price">{{ row.amount|pkr }}{% if row.automatic %} <span class="chip">auto</span>{% endif %}</td><td>{{ row.created_at|ago }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm{% if not more %} d-none{% endif %}" id="bids-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#bids-more" aria-expanded="false" aria-controls="bids-more">Show full history</button>
+        <p class="form-text mb-0">Bidder names are partly hidden to protect privacy.</p>
+      </section>
+
+      <section class="block" id="delivery">
+        <h2>Delivery, payment and terms</h2>
+        {% if product.product_type == "digital" %}
+        <p><i class="bi bi-cloud-arrow-down"></i> Delivered digitally after the seller confirms your cash payment. There is no delivery fee. Your download appears in your account under Orders.</p>
+        {% else %}
+        <ul class="plain-list">
+          <li><i class="bi bi-truck"></i> <strong>Cash on delivery:</strong> delivery fee {{ auction.delivery_fee|pkr }}.</li>
+          <li><i class="bi bi-geo-alt"></i> <strong>Cash on collection:</strong> no delivery fee. Arrange pickup with the seller.</li>
+        </ul>
+        {% endif %}
+        <ul class="plain-list terms">
+          <li><i class="bi bi-cash-coin"></i> Payment is in cash, directly between buyer and seller. BidSphere never holds your money.</li>
+          <li><i class="bi bi-hammer"></i> The highest valid bid wins when the auction closes{% if auction.reserve_price %}, if it meets the reserve price{% endif %}.</li>
+          {% if auction.extension_enabled %}
+          <li><i class="bi bi-stopwatch"></i> A bid in the last {{ auction.extension_window_seconds }} seconds extends the auction by {{ auction.extension_seconds }} seconds, up to {{ auction.max_extensions }} time{{ auction.max_extensions|pluralize }}.</li>
+          {% endif %}
+          <li><i class="bi bi-lock"></i> Bids cannot be withdrawn once placed.</li>
+        </ul>
+        <a href="/auction-rules/">Read the full auction rules</a>
+      </section>
+
+      <section class="block" id="questions">
+        <h2>Questions and answers</h2>
+        {% for q in questions %}
+        <div class="qa">
+          <p class="qa-q"><i class="bi bi-question-circle"></i> {{ q.question_text }} <span class="muted small">· {{ q.asked_by.username|first }}***, {{ q.created_at|ago }}</span></p>
+          {% if q.answer %}
+          <p class="qa-a"><i class="bi bi-arrow-return-right"></i> <strong>Seller:</strong> {{ q.answer.answer_text }}</p>
+          {% elif is_seller %}
+          <form class="qa-form" data-answer-form="{{ q.pk }}">
+            <label class="visually-hidden" for="answer-{{ q.pk }}">Your answer</label>
+            <textarea class="form-control" id="answer-{{ q.pk }}" name="answer" rows="2" required placeholder="Write your answer"></textarea>
+            <button class="btn btn-primary btn-sm mt-2" type="submit">Post answer</button>
+          </form>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="muted">No questions yet.</p>
+        {% endfor %}
+
+        {% if user.is_authenticated and not is_seller %}
+        <form class="qa-form mt-3" id="ask-form">
+          <label class="form-label" for="question">Ask the seller a question</label>
+          <textarea class="form-control" id="question" name="question" rows="2" required maxlength="500"></textarea>
+          <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Send question</button>
+        </form>
+        {% elif not user.is_authenticated %}
+        <p class="mt-3"><a href="/login/?next={{ request.path|urlencode }}">Log in to ask a question</a></p>
+        {% endif %}
+      </section>
+    </div>
+
+    <aside class="detail-side">
+      <div class="side-card">
+        <h2 class="side-title">Seller</h2>
+        <a class="seller-card" href="/sellers/{{ auction.seller.pk }}/">
+          <span class="seller-card__logo">{% if auction.seller.store_logo %}<img src="{{ auction.seller.store_logo.url }}" alt="" loading="lazy">{% else %}<i class="bi bi-shop"></i>{% endif %}</span>
+          <span class="seller-card__body">
+            <strong>{{ auction.seller.store_name }}{% if auction.seller.verification_status == "approved" %} <i class="bi bi-patch-check-fill verified" title="Verified seller"></i>{% endif %}</strong>
+            {% if seller_stats.n %}
+            <span class="rating">{{ seller_stats.avg|stars }} {{ seller_stats.avg|floatformat:1 }} <span class="muted">({{ seller_stats.n }})</span></span>
+            {% else %}<span class="muted small">No reviews yet</span>{% endif %}
+          </span>
+        </a>
+        <a class="btn btn-outline-secondary w-100 mt-3" href="/sellers/{{ auction.seller.pk }}/">View seller profile</a>
+      </div>
+      <div class="side-card">
+        <h2 class="side-title">Auction details</h2>
+        <dl class="panel-stats mb-0">
+          <div><dt>Starts</dt><dd>{{ auction.start_at|date:"j M Y, g:i A" }}</dd></div>
+          <div><dt>Ends</dt><dd>{{ auction.end_at|date:"j M Y, g:i A" }}</dd></div>
+          <div><dt>Starting price</dt><dd>{{ auction.starting_price|pkr }}</dd></div>
+          <div><dt>Auction number</dt><dd>#{{ auction.pk }}</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+
+  {% if similar %}
+  <section class="section" id="similar">
+    <div class="section-head"><div><span class="eyebrow">You may also like</span><h2>Similar auctions</h2></div></div>
+    <div class="auction-grid">{% for card in similar %}{% include "components/auction_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="modal fade lightbox" id="lightbox" tabindex="-1" aria-label="Photo viewer" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl"><div class="modal-content">
+    <button type="button" class="btn-close lightbox-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <button type="button" class="lightbox-nav prev" data-step="-1" aria-label="Previous photo"><i class="bi bi-chevron-left"></i></button>
+    <img src="" alt="">
+    <button type="button" class="lightbox-nav next" data-step="1" aria-label="Next photo"><i class="bi bi-chevron-right"></i></button>
+  </div></div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="modal fade" id="report-modal" tabindex="-1" aria-labelledby="report-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="report-form" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="report-title">Report this listing</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <label class="form-label" for="report-reason">Reason</label>
+      <select class="form-select mb-3" id="report-reason" name="reason">
+        {% for value, label in reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <label class="form-label" for="report-details">Details (optional)</label>
+      <textarea class="form-control" id="report-details" name="details" rows="3"></textarea>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn btn-danger" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Send report</button></div>
+  </form></div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/auction.js' %}"></script>{% endblock %}
