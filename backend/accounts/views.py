@@ -7,6 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 
 from config.api import api_view, error, text
+from .forms import LogoForm
 
 from .models import Address, SellerProfile, User, UserProfile, SellerVerificationDocument
 
@@ -143,8 +144,16 @@ def address_detail(request, pk):
     return JsonResponse(address_data(save_address(address, request.data)))
 
 
-@api_view(["POST"])
+@api_view(["POST", "PATCH"])
 def become_seller(request):
+    if request.method == "PATCH":
+        seller = SellerProfile.objects.get(user=request.user)
+        for field in ("store_name", "store_description"):
+            if field in request.data:
+                setattr(seller, field, text(request.data[field]))
+        seller.full_clean()
+        seller.save()
+        return JsonResponse(seller_data(seller))
     if SellerProfile.objects.filter(user=request.user).exists():
         raise ValidationError("You already have a seller profile.")
     seller = SellerProfile(
@@ -155,6 +164,17 @@ def become_seller(request):
     seller.full_clean()
     seller.save()
     return JsonResponse(seller_data(seller), status=201)
+
+
+@api_view(["POST"])
+def seller_logo(request):
+    seller = SellerProfile.objects.get(user=request.user)
+    form = LogoForm(request.POST, request.FILES)
+    if not form.is_valid():
+        raise ValidationError(form.errors.as_data())
+    seller.store_logo = form.cleaned_data["logo"]
+    seller.save()
+    return JsonResponse(seller_data(seller))
 
 @api_view(["GET", "POST"])
 @transaction.atomic

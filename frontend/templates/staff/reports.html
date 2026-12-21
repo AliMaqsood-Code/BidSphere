@@ -1,0 +1,30 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}Reports{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Reports</h1><p class="muted mb-0">Reports from users about people and listings.</p></div></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}">{{ label }}</a>{% endfor %}</div>
+
+<section class="panel"><h2>About users</h2>
+  {% for r in user_reports %}<div class="line-item"><span class="line-body">
+    <strong>{{ r.reported_user.email }}</strong><span>{{ r.reason }}{% if r.details %}: {{ r.details }}{% endif %}</span>
+    <span class="muted small">Reported by {{ r.reported_by.email }} · {{ r.created_at|ago }} · {{ r.get_status_display }}</span></span>
+    {% if r.status == "pending" %}<span class="text-nowrap">
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/admin/reports/users/{{ r.pk }}/review/" data-method="POST" data-confirm="Mark as reviewed?" data-confirm-button="Reviewed" data-danger="0">Reviewed</button>
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/admin/reports/users/{{ r.pk }}/dismiss/" data-method="POST" data-confirm="Dismiss this report?" data-confirm-button="Dismiss" data-danger="0">Dismiss</button>
+      <button class="btn btn-outline-danger btn-sm" type="button" data-reason-url="/api/admin/restrictions/" data-reason-extra='{"user_id": {{ r.reported_user_id }}}' data-reason-title="Restrict bidding" data-reason-label="Why is this account being restricted?" data-reason-button="Restrict">Restrict bidding</button>
+      <button class="btn btn-primary btn-sm" type="button" data-click-api="/api/admin/reports/users/{{ r.pk }}/action/" data-method="POST" data-confirm="Mark as action taken?" data-confirm-button="Action taken" data-danger="0">Action taken</button></span>{% endif %}</div>
+  {% empty %}<p class="muted mb-0">No user reports here.</p>{% endfor %}</section>
+
+<section class="panel"><h2>About auctions</h2>
+  {% for r in auction_reports %}<div class="line-item"><span class="line-body">
+    <strong><a href="/auctions/{{ r.auction.pk }}/" target="_blank" rel="noopener">{{ r.auction.title }}</a></strong><span>{{ r.reason }}{% if r.details %}: {{ r.details }}{% endif %}</span>
+    <span class="muted small">Reported by {{ r.reported_by.email }} · {{ r.created_at|ago }} · {{ r.get_status_display }}</span></span>
+    {% if r.status == "pending" %}<span class="text-nowrap">
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/admin/reports/auctions/{{ r.pk }}/review/" data-method="POST" data-confirm="Mark as reviewed?" data-confirm-button="Reviewed" data-danger="0">Reviewed</button>
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/admin/reports/auctions/{{ r.pk }}/dismiss/" data-method="POST" data-confirm="Dismiss this report?" data-confirm-button="Dismiss" data-danger="0">Dismiss</button>
+      <button class="btn btn-primary btn-sm" type="button" data-click-api="/api/admin/reports/auctions/{{ r.pk }}/action/" data-method="POST" data-confirm="Mark as action taken?" data-confirm-button="Action taken" data-danger="0">Action taken</button></span>{% endif %}</div>
+  {% empty %}<p class="muted mb-0">No auction reports here.</p>{% endfor %}</section>
+{% include "includes/reason_modal.html" %}
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/staff.js' %}"></script>{% endblock %}

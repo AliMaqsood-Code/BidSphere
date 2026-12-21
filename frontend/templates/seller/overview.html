@@ -1,0 +1,43 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Seller overview{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>{{ seller.store_name }}</h1><p class="muted mb-0">Your store at a glance.</p></div>
+  <div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-primary" href="/seller/products/new/">New product</a>
+    <a class="btn btn-primary" href="/seller/auctions/new/">New auction</a></div></div>
+
+{% if seller.verification_status != "approved" or seller.is_suspended %}
+<div class="callout callout--action"><i class="bi bi-info-circle-fill"></i>
+  <span>{% if seller.is_suspended %}Your store is suspended. Contact a moderator.{% elif seller.verification_status == "rejected" %}Your verification was rejected. <a href="/seller/verification/">Upload new documents</a>.{% else %}Your store is awaiting approval. You can prepare products and drafts now, but auctions go live only after a moderator verifies you. <a href="/seller/verification/">Check verification</a>.{% endif %}</span></div>
+{% endif %}
+
+<div class="stat-grid">{% for stat in stats %}{% include "components/stat_card.html" %}{% endfor %}</div>
+
+{% if attention %}
+<section class="panel"><div class="panel-head"><h2>Needs your action</h2><a href="/seller/orders/?tab=todo">All orders</a></div>
+  {% for row in attention %}
+  <a class="line-item" href="/seller/orders/{{ row.order.pk }}/"><span class="line-body"><strong>{{ row.title }}</strong><span class="muted">{{ row.step }} · {{ row.order.order_number }}</span></span><i class="bi bi-chevron-right"></i></a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if has_auctions %}
+<div class="chart-grid">
+  <section class="panel"><h2>Bids, last 14 days</h2><div class="chart-box"><canvas id="chart-bids" role="img" aria-label="Bar chart of bids received per day for the last 14 days"></canvas></div></section>
+  <section class="panel"><h2>Auctions by status</h2><div class="chart-box"><canvas id="chart-status" role="img" aria-label="Doughnut chart of your auctions by status"></canvas></div></section>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% else %}
+<section class="panel">{% include "components/empty_state.html" with icon="graph-up" title="No auction activity yet" text="Create a product, then list it in an auction. Charts appear here once you have auctions." action_url="/seller/products/new/" action_label="Create your first product" %}</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Recent bids on your auctions</h2>
+  {% for item in recent %}
+  <div class="line-item"><span class="line-body"><strong>{{ item.bid.amount|pkr }}</strong><span class="muted">{{ item.who }} on <a href="/auctions/{{ item.bid.auction.pk }}/">{{ item.bid.auction.title }}</a></span></span><span class="muted small">{{ item.bid.created_at|ago }}</span></div>
+  {% empty %}<p class="muted mb-0">No bids yet.</p>{% endfor %}
+</section>
+{% endblock %}
+{% block more_scripts %}{% load static %}
+{% if has_auctions %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>{% endif %}
+<script src="{% static 'js/seller.js' %}"></script>{% endblock %}

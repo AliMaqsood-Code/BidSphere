@@ -1,0 +1,1 @@
+{% if stat.url %}<a class="stat-card" href="{{ stat.url }}">{% else %}<div class="stat-card">{% endif %}<i class="bi bi-{{ stat.icon }}"></i><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span>{% if stat.url %}</a>{% else %}</div>{% endif %}

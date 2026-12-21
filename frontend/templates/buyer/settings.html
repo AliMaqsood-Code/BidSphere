@@ -1,0 +1,43 @@
+{% extends "buyer/base.html" %}
+{% block title %}Account settings{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Account settings</h1><p class="muted mb-0">{{ user.email }}</p></div></div>
+
+<section class="panel">
+  <h2>Profile</h2>
+  <form data-api="/api/accounts/me/" data-method="PATCH" data-success="Profile saved.">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="p-first">First name</label><input class="form-control" id="p-first" name="first_name" value="{{ user.first_name }}"></div>
+      <div class="col-md-6"><label class="form-label" for="p-last">Last name</label><input class="form-control" id="p-last" name="last_name" value="{{ user.last_name }}"></div>
+      <div class="col-md-6"><label class="form-label" for="p-phone">Phone number</label><input class="form-control" id="p-phone" name="phone_number" value="{{ user.phone_number }}"><div class="invalid-feedback" data-error-for="phone_number"></div></div>
+      <div class="col-md-6"><label class="form-label" for="p-contact">Preferred contact method</label>
+        <select class="form-select" id="p-contact" name="preferred_contact_method">{% for v, l in contact_options %}<option value="{{ v }}"{% if profile.preferred_contact_method == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-12"><label class="form-label" for="p-bio">About you</label><textarea class="form-control" id="p-bio" name="bio" rows="3">{{ profile.bio }}</textarea></div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save profile</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Notifications</h2>
+  <form data-api="/api/notifications/preferences/" data-method="PATCH" data-bools="{% for p in prefs %}{{ p.name }}{% if not forloop.last %},{% endif %}{% endfor %}" data-success="Preferences saved.">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    {% for p in prefs %}
+    <div class="form-check form-switch pref-row">
+      <input class="form-check-input" type="checkbox" role="switch" id="pref-{{ p.name }}" name="{{ p.name }}"{% if p.on %} checked{% endif %}>
+      <label class="form-check-label" for="pref-{{ p.name }}"><strong>{{ p.label }}</strong><span class="muted d-block small">{{ p.hint }}</span></label>
+    </div>
+    {% endfor %}
+    <button class="btn btn-primary mt-2" type="submit">Save preferences</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Appearance and session</h2>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-outline-secondary" type="button" data-theme-toggle><i class="bi bi-moon-stars"></i> <span class="theme-label">Dark mode</span></button>
+    <button class="btn btn-outline-danger" type="button" data-action="logout"><i class="bi bi-box-arrow-right"></i> Log out</button>
+  </div>
+</section>
+{% endblock %}

@@ -199,6 +199,7 @@ window.BS = window.BS || {};
       watch.disabled = false;
       if (res.ok) {
         flip();
+        document.dispatchEvent(new CustomEvent("watch:change", { detail: { id: watch.dataset.watch, active: !active } }));
         BS.toast(active ? "Removed from your watchlist." : "Added to your watchlist.", "success");
       } else BS.toast(BS.errorText(res, "Could not update your watchlist."), "danger");
     }

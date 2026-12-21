@@ -68,6 +68,10 @@ ACTIONS = {
     "cash": lambda order, user, data: payments.record_cash(
         order, user, text(data.get("note"))
     ),
+    "tracking": lambda order, user, data: payments.add_tracking(
+        order, user, text(data.get("status")), text(data.get("location")),
+        text(data.get("description"))
+    ),
 }
 
 

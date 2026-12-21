@@ -211,3 +211,19 @@ def download_file(token, user):
     access.last_downloaded_at = timezone.now()
     access.save(update_fields=["download_count", "last_downloaded_at"])
     return access.asset_version.file
+
+@locked_order
+def add_tracking(order, user, status, location="", description=""):
+    require_seller(order, user)
+    require_status(order, "shipped")
+    if status not in ("in_transit", "update"):
+        raise ValidationError("Choose In transit or Update.")
+    shipment = order.shipment
+    if status == "in_transit":
+        shipment.status = "in_transit"
+        shipment.save()
+    ShipmentTrackingEvent.objects.create(
+        shipment=shipment, status=status, location=location[:200],
+        description=description, event_at=timezone.now(), created_by=user,
+    )
+    return order

@@ -70,3 +70,12 @@ def reject(auction, admin, reason):
     if not reason.strip():
         raise ValidationError("A rejection reason is required.")
     return change_status(auction, S.REJECTED, admin, reason)
+
+def seller_cancel(auction, user, reason=""):
+    if user.pk != auction.seller.user_id and not user.is_staff:
+        raise PermissionDenied("This is not your auction.")
+    if auction.bids.exists():
+        raise ValidationError(
+            "An auction with bids cannot be cancelled by the seller. Contact a moderator."
+        )
+    return change_status(auction, S.CANCELLED, user, reason or "Cancelled by seller")

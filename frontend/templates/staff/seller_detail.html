@@ -1,0 +1,26 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}{{ seller.store_name }}{% endblock %}
+{% block panel %}
+<a href="/staff/sellers/" class="back-link"><i class="bi bi-arrow-left"></i> All sellers</a>
+<div class="dash-head"><div><h1>{{ seller.store_name }}</h1><p class="muted mb-0">{{ seller.user.email }} · joined {{ seller.created_at|date:"j M Y" }}</p></div>
+  <div><span class="state state--{% if seller.verification_status == 'approved' %}completed{% elif seller.verification_status == 'rejected' %}cancelled{% else %}pending_payment{% endif %}">{{ seller.get_verification_status_display }}</span>{% if seller.is_suspended %} <span class="state state--cancelled">Suspended</span>{% endif %}</div></div>
+<div class="stat-grid"><div class="stat-card"><strong>{{ facts.products }}</strong><span>Products</span></div><div class="stat-card"><strong>{{ facts.auctions }}</strong><span>Auctions</span></div><div class="stat-card"><strong>{{ facts.sold }}</strong><span>Sold</span></div><div class="stat-card"><strong>{{ facts.reviews }}</strong><span>Reviews</span></div></div>
+<section class="panel"><h2>Store</h2><p class="mb-0">{{ seller.store_description|default:"No description." }}</p></section>
+<section class="panel"><h2>Decision</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% if seller.verification_status != "approved" %}<button class="btn btn-primary" type="button" data-click-api="/api/admin/sellers/{{ seller.pk }}/approve/" data-method="POST" data-confirm="Approve this seller?" data-confirm-button="Approve" data-danger="0">Approve seller</button>{% endif %}
+    {% if seller.verification_status != "rejected" %}<button class="btn btn-outline-danger" type="button" data-click-api="/api/admin/sellers/{{ seller.pk }}/reject/" data-method="POST" data-confirm="Reject this seller?" data-confirm-button="Reject">Reject seller</button>{% endif %}
+    {% if seller.is_suspended %}<button class="btn btn-outline-secondary" type="button" data-click-api="/api/admin/sellers/{{ seller.pk }}/unsuspend/" data-method="POST" data-confirm="Lift the suspension?" data-confirm-button="Unsuspend" data-danger="0">Lift suspension</button>
+    {% else %}<button class="btn btn-outline-danger" type="button" data-click-api="/api/admin/sellers/{{ seller.pk }}/suspend/" data-method="POST" data-confirm="Suspend this store? Its listings stop being eligible." data-confirm-button="Suspend">Suspend store</button>{% endif %}
+  </div></section>
+<section class="panel"><h2>Documents</h2>
+  {% for d in documents %}<div class="line-item"><span class="line-body"><strong>{{ d.document_type }}</strong><span class="muted">Uploaded {{ d.created_at|ago }}{% if d.admin_note %} · {{ d.admin_note }}{% endif %}</span></span>
+    <a class="btn btn-outline-secondary btn-sm" href="/api/admin/documents/{{ d.pk }}/file/" target="_blank" rel="noopener">Open file</a>
+    <span class="state state--{{ doc_state|attr:d.status }}">{{ d.get_status_display }}</span>
+    {% if d.status == "pending" %}<button class="btn btn-primary btn-sm" type="button" data-click-api="/api/admin/documents/{{ d.pk }}/approve/" data-method="POST" data-confirm="Approve this document?" data-confirm-button="Approve" data-danger="0">Approve</button>
+    <button class="btn btn-outline-danger btn-sm" type="button" data-reason-url="/api/admin/documents/{{ d.pk }}/reject/" data-reason-field="note" data-reason-title="Reject this document" data-reason-label="What is wrong with it?" data-reason-button="Reject">Reject</button>{% endif %}</div>
+  {% empty %}<p class="muted mb-0">No documents uploaded.</p>{% endfor %}</section>
+{% include "includes/reason_modal.html" %}
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/staff.js' %}"></script>{% endblock %}

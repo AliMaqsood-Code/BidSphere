@@ -1,0 +1,21 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}Administration{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Overview</h1><p class="muted mb-0">What needs attention across BidSphere.</p></div></div>
+<div class="stat-grid">{% for stat in stats %}{% include "components/stat_card.html" %}{% endfor %}</div>
+{% if has_data %}
+<div class="chart-grid">
+  <section class="panel"><h2>Auctions created, last 14 days</h2><div class="chart-box"><canvas id="chart-created" role="img" aria-label="Bar chart of auctions created per day"></canvas></div></section>
+  <section class="panel"><h2>Auctions by status</h2><div class="chart-box"><canvas id="chart-status" role="img" aria-label="Doughnut chart of auctions by status"></canvas></div></section>
+</div>
+<section class="panel"><h2>Listings by category</h2><div class="chart-box"><canvas id="chart-category" role="img" aria-label="Bar chart of auctions per category"></canvas></div></section>
+{{ chart|json_script:"chart-data" }}
+{% endif %}
+<section class="panel"><h2>Recent moderator actions</h2>
+  {% for log in recent %}<div class="line-item"><span class="line-body"><strong>{{ log.action_type }}</strong><span class="muted">{{ log.admin_user.username }}{% if log.description %} · {{ log.description|truncatechars:80 }}{% endif %}</span></span><span class="muted small">{{ log.created_at|ago }}</span></div>
+  {% empty %}<p class="muted mb-0">No actions yet.</p>{% endfor %}
+</section>
+{% endblock %}
+{% block more_scripts %}{% if has_data %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>{% endif %}
+<script src="{% static 'js/staff.js' %}"></script>{% endblock %}

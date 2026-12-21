@@ -176,3 +176,9 @@ def live(request, pk):
         "has_bid": bool(signed_in and auction.bids.filter(bidder=user).exists()),
         "server_time": timezone.now(),
     })
+
+@api_view(["POST"])
+def cancel(request, pk):
+    auction = require_seller(request.user).auctions.get(pk=pk)
+    auction = services.seller_cancel(auction, request.user, text(request.data.get("reason")))
+    return JsonResponse(auction_data(auction, request.user))

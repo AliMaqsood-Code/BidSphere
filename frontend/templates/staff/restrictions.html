@@ -1,0 +1,11 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}Restrictions{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Bidding restrictions</h1><p class="muted mb-0">Accounts that cannot bid. Add one from a user report.</p></div></div>
+{% for r in rows %}
+<div class="line-item won-item"><span class="line-body"><strong>{{ r.user.email }}</strong>
+  <span>{{ r.reason }}</span><span class="muted small">{% if r.auction %}On “{{ r.auction.title }}”{% else %}All auctions{% endif %} · by {{ r.restricted_by.username|default:"unknown" }} · {{ r.starts_at|ago }}{% if r.ends_at %} · until {{ r.ends_at|date:"j M Y" }}{% endif %}</span></span>
+  <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/admin/restrictions/{{ r.pk }}/lift/" data-method="POST" data-confirm="Lift this restriction?" data-confirm-button="Lift" data-danger="0">Lift</button></div>
+{% empty %}{% include "components/empty_state.html" with icon="slash-circle" title="No active restrictions" text="Restricted accounts will appear here." %}{% endfor %}
+{% endblock %}

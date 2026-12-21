@@ -1,0 +1,187 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block panel %}
+<a href="/buyer/orders/" class="back-link"><i class="bi bi-arrow-left"></i> All orders</a>
+<div class="dash-head">
+  <div><h1>Order {{ order.order_number }}</h1>
+    <p class="muted mb-0">Won {{ order.created_at|date:"j M Y" }} · Sold by <a href="/sellers/{{ order.seller.pk }}/">{{ order.seller.store_name }}</a></p></div>
+  <span class="state state--{{ order.status }}">{{ order.get_status_display }}</span>
+</div>
+
+{% if steps %}
+<ol class="stepper">{% for label, mode in steps %}
+  <li class="is-{{ mode }}"><span class="dot">{% if mode == "done" %}<i class="bi bi-check-lg"></i>{% else %}{{ forloop.counter }}{% endif %}</span><span>{{ label }}</span></li>
+{% endfor %}</ol>
+{% endif %}
+<div class="callout callout--{{ step.1 }}"><i class="bi bi-{% if step.1 == 'action' %}arrow-right-circle-fill{% elif step.1 == 'done' %}check-circle-fill{% else %}hourglass-split{% endif %}"></i>
+  <span><strong>Next step:</strong> {{ step.0 }}</span></div>
+
+<div class="order-grid">
+  <div class="order-col">
+    <section class="panel">
+      <h2>Items</h2>
+      {% for item in items %}
+      <div class="line-item p-0 border-0 mb-2">
+        <span class="line-thumb">{% if forloop.first and image %}<img src="{{ image }}" alt="">{% else %}<i class="bi bi-{% if item.product_type == 'digital' %}cloud-arrow-down{% else %}box-seam{% endif %}"></i>{% endif %}</span>
+        <span class="line-body"><strong>{{ item.product_name }}</strong><span class="muted">{{ item.quantity }} × {{ item.unit_price|pkr }}{% if item.product_type == "digital" %} · Digital{% endif %}</span></span>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>Payment</h2>
+      {% if can_choose %}
+      <form data-api="/api/orders/{{ order.pk }}/payment-method/" data-success="Payment method saved.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        {% for m in methods %}
+        <label class="choice"><input type="radio" name="method" value="{{ m.value }}"{% if payment.method == m.value or methods|length == 1 %} checked{% endif %}>
+          <span><strong>{{ m.label }}</strong><small>{{ m.hint }}</small></span></label>
+        {% endfor %}
+        <button class="btn btn-primary mt-2" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save payment method</button>
+      </form>
+      {% elif payment %}
+      <p class="mb-1"><strong>{{ payment.get_method_display }}</strong> · {{ payment.get_status_display }} · {{ payment.amount|pkr }}</p>
+      {% else %}<p class="muted">No payment method was chosen.</p>{% endif %}
+      <p class="form-text mb-0 mt-2">You pay the seller in cash. BidSphere never holds your money.</p>
+    </section>
+
+    {% if not digital %}
+    <section class="panel">
+      <h2>Delivery address</h2>
+      {% if address %}
+      <p class="mb-1"><strong>{{ address.recipient_name }}</strong><br>{{ address.address_line_1 }}{% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %}<br>{{ address.city }}, {{ address.country }}<br>{{ address.phone_number }}</p>
+      {% elif payment.method == "cash_collection" %}<p class="muted">Not needed. You will collect the item.</p>
+      {% else %}<p class="muted">No address saved for this order yet.</p>{% endif %}
+      {% if can_choose and payment.method != "cash_collection" %}
+        {% if addresses %}
+        <form data-api="/api/orders/{{ order.pk }}/address/" data-success="Delivery address updated." class="d-flex gap-2 flex-wrap mt-2">
+          <label class="visually-hidden" for="address_id">Choose an address</label>
+          <select class="form-select w-auto" id="address_id" name="address_id">{% for a in addresses %}<option value="{{ a.pk }}">{{ a.label }}: {{ a.address_line_1 }}, {{ a.city }}</option>{% endfor %}</select>
+          <button class="btn btn-outline-primary" type="submit">Use this address</button>
+        </form>
+        {% else %}<a class="btn btn-outline-primary btn-sm mt-2" href="/buyer/addresses/">Add an address</a>{% endif %}
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if events %}
+    <section class="panel">
+      <h2>Tracking{% if shipment.tracking_number %} <span class="muted fs-6">{{ shipment.carrier_name }} {{ shipment.tracking_number }}</span>{% endif %}</h2>
+      <ul class="timeline">{% for e in events %}<li><strong>{{ e.get_status_display|default:e.status }}</strong>{% if e.location %} · {{ e.location }}{% endif %}<span class="muted d-block">{{ e.event_at|date:"j M Y, g:i A" }}{% if e.description %} · {{ e.description }}{% endif %}</span></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    {% if accesses %}
+    <section class="panel">
+      <h2>Your downloads</h2>
+      {% for a in accesses %}<a class="btn btn-primary mb-2 me-2" href="{{ a.url }}"><i class="bi bi-cloud-arrow-down"></i> Download {{ a.name }}</a>{% endfor %}
+      <p class="form-text mb-0">Keep your download link private. It only works while you are signed in.</p>
+    </section>
+    {% endif %}
+
+    {% for d in disputes %}
+    <section class="panel">
+      <div class="panel-head"><h2>Dispute</h2><span class="state state--{% if d.open %}disputed{% else %}completed{% endif %}">{{ d.obj.get_status_display }}</span></div>
+      <p class="mb-1"><strong>{{ d.obj.reason }}</strong>: {{ d.obj.description }}</p>
+      {% for m in d.messages %}<div class="chat-line"><strong>{{ m.who }}</strong> <span class="muted small">{{ m.at|ago }}</span><br>{{ m.text }}</div>{% endfor %}
+      {% if d.obj.resolution %}<p class="callout callout--done mt-2"><i class="bi bi-check-circle-fill"></i><span><strong>Resolution:</strong> {{ d.obj.resolution }}</span></p>{% endif %}
+      {% if d.open %}
+      <form class="mt-2" data-api="/api/disputes/{{ d.obj.pk }}/" data-success="Message sent.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <label class="visually-hidden" for="dm-{{ d.obj.pk }}">Your message</label>
+        <textarea class="form-control" id="dm-{{ d.obj.pk }}" name="message" rows="2" placeholder="Add a message" required></textarea>
+        <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Send message</button>
+      </form>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    {% if can_review or review %}
+    <section class="panel">
+      <h2>Review</h2>
+      {% if review %}<p class="mb-1">{{ review.rating|stars }} <strong>{{ review.rating }}/5</strong></p>{% if review.comment %}<p class="mb-0">{{ review.comment }}</p>{% endif %}
+      {% else %}
+      <form data-api="/api/reviews/" data-success="Thank you for your review.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <input type="hidden" name="order_id" value="{{ order.pk }}">
+        <label class="form-label" for="rating">Rating</label>
+        <select class="form-select w-auto mb-2" id="rating" name="rating"><option value="5">5 · Excellent</option><option value="4">4 · Good</option><option value="3">3 · Okay</option><option value="2">2 · Poor</option><option value="1">1 · Terrible</option></select>
+        <label class="form-label" for="comment">Comment (optional)</label>
+        <textarea class="form-control" id="comment" name="comment" rows="3"></textarea>
+        <button class="btn btn-primary mt-2" type="submit">Submit review</button>
+      </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% for r in returns %}
+    <section class="panel"><h2>Return request</h2><p class="mb-0"><strong>{{ r.get_status_display }}</strong>: {{ r.description }}</p></section>
+    {% endfor %}
+  </div>
+
+  <aside class="order-col">
+    <section class="panel">
+      <h2>Summary</h2>
+      <dl class="panel-stats mb-0">
+        <div><dt>Winning bid</dt><dd>{{ order.subtotal|pkr }}</dd></div>
+        <div><dt>Delivery fee</dt><dd>{{ order.delivery_fee|pkr }}</dd></div>
+        {% if order.discount_amount %}<div><dt>Discount{% if redemption %} ({{ redemption.coupon.code }}){% endif %}</dt><dd>− {{ order.discount_amount|pkr }}</dd></div>{% endif %}
+        <div><dt>Total to pay</dt><dd class="price">{{ order.total_amount|pkr }}</dd></div>
+        <div><dt>Invoice</dt><dd>{{ order.invoice.invoice_number }}</dd></div>
+      </dl>
+    </section>
+
+    {% if can_coupon %}
+    <section class="panel">
+      <h2>Coupon</h2>
+      <form data-api="/api/orders/{{ order.pk }}/coupon/" data-success="Coupon applied.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <label class="visually-hidden" for="code">Coupon code</label>
+        <div class="input-group has-validation"><input class="form-control text-uppercase" id="code" name="code" placeholder="Enter code" required>
+          <button class="btn btn-outline-primary" type="submit">Apply</button></div>
+      </form>
+    </section>
+    {% endif %}
+
+    {% if can_dispute or can_return %}
+    <section class="panel">
+      <h2>Need help?</h2>
+      {% if can_return %}
+      <details class="auto-card mt-0 mb-2"><summary>Request a return</summary>
+        <form data-api="/api/orders/{{ order.pk }}/return/" data-success="Return requested." class="mt-2">
+          <div class="alert alert-danger form-alert d-none" role="alert"></div>
+          <label class="form-label" for="return-reason">Reason</label>
+          <select class="form-select mb-2" id="return-reason" name="reason">{% for v, l in dispute_reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+          <label class="form-label" for="return-text">Details</label>
+          <textarea class="form-control" id="return-text" name="description" rows="3" required></textarea>
+          <button class="btn btn-primary btn-sm mt-2" type="submit">Send request</button>
+        </form></details>
+      {% endif %}
+      {% if can_dispute %}
+      <details class="auto-card mt-0"><summary>Open a dispute</summary>
+        <form data-api="/api/disputes/" data-success="Dispute opened." data-confirm="Open a dispute?" data-confirm-button="Open dispute" class="mt-2">
+          <div class="alert alert-danger form-alert d-none" role="alert"></div>
+          <input type="hidden" name="order_id" value="{{ order.pk }}">
+          <label class="form-label" for="dispute-reason">Reason</label>
+          <select class="form-select mb-2" id="dispute-reason" name="reason">{% for v, l in dispute_reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+          <label class="form-label" for="dispute-text">What happened?</label>
+          <textarea class="form-control" id="dispute-text" name="description" rows="3" required></textarea>
+          <button class="btn btn-danger btn-sm mt-2" type="submit">Open dispute</button>
+        </form></details>
+      {% endif %}
+    </section>
+    {% endif %}
+    <section class="panel">
+      <h2>Message the seller</h2>
+      <form data-api="/api/conversations/" data-redirect="/buyer/messages/{id}/" data-success="Message sent.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <input type="hidden" name="order_id" value="{{ order.pk }}">
+        <label class="visually-hidden" for="seller-message">Your message</label>
+        <textarea class="form-control" id="seller-message" name="message" rows="3" placeholder="Ask about delivery or hand-over" required></textarea>
+        <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Send message</button>
+      </form>
+    </section>
+  </aside>
+</div>
+{% endblock %}

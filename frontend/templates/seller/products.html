@@ -1,0 +1,22 @@
+{% extends "buyer/base.html" %}
+{% block title %}Products{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Products</h1><p class="muted mb-0">Items you can list in auctions.</p></div>
+  <a class="btn btn-primary" href="/seller/products/new/"><i class="bi bi-plus-lg"></i> New product</a></div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Product</th><th>Category</th><th>Type</th><th>Auctions</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}
+    <tr>
+      <td><a class="line-item p-0 border-0" href="/seller/products/{{ row.p.pk }}/edit/"><span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+        <span class="line-body"><strong>{{ row.p.name }}</strong>{% if row.needs_file %}<span class="text-warning small"><i class="bi bi-exclamation-triangle"></i> Needs a file before listing</span>{% endif %}</span></a></td>
+      <td>{{ row.p.category.name }}</td>
+      <td>{{ row.p.get_product_type_display }}</td>
+      <td>{{ row.auction_count }}</td>
+      <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/seller/products/{{ row.p.pk }}/edit/">Edit</a>
+        <a class="btn btn-outline-primary btn-sm" href="/seller/auctions/new/?product={{ row.p.pk }}">List it</a></td>
+    </tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% include "components/empty_state.html" with icon="box-seam" title="No products yet" text="Add your first product, then put it up for auction." action_url="/seller/products/new/" action_label="Create a product" %}
+{% endif %}
+{% endblock %}

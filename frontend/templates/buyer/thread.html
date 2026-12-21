@@ -1,0 +1,21 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Conversation{% endblock %}
+{% block panel %}
+<a href="/buyer/messages/" class="back-link"><i class="bi bi-arrow-left"></i> All messages</a>
+<div class="dash-head"><div><h1>{{ with }}</h1>
+  <p class="muted mb-0">{{ conversation.subject|default:"Conversation" }}{% if link %} · <a href="{{ link }}">View {% if "/orders/" in link %}order{% else %}auction{% endif %}</a>{% endif %}</p></div></div>
+<section class="panel">
+  <div class="thread">
+    {% for line in lines %}
+    <div class="bubble{% if line.mine %} is-mine{% endif %}"><strong>{{ line.who }}</strong><p>{{ line.text }}</p><span class="muted small">{{ line.at|ago }}</span></div>
+    {% empty %}<p class="muted">No messages yet.</p>{% endfor %}
+  </div>
+  <form data-api="/api/conversations/{{ conversation.pk }}/" data-success="Message sent." class="mt-3">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <label class="visually-hidden" for="message">Your message</label>
+    <textarea class="form-control" id="message" name="message" rows="3" placeholder="Write a message" required></textarea>
+    <button class="btn btn-primary mt-2" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Send</button>
+  </form>
+</section>
+{% endblock %}

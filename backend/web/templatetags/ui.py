@@ -79,3 +79,7 @@ def stars(value):
         for number in range(5)
     )
     return mark_safe(f'<span class="stars" aria-label="{filled} out of 5">{icons}</span>')
+
+@register.filter
+def attr(obj, name):
+    return getattr(obj, name, "")

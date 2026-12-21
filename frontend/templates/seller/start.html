@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Become a seller{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <aside class="auth-side d-none d-lg-flex">
+    <p class="eyebrow">Sell on BidSphere</p>
+    <h2>Turn what you have into live auctions.</h2>
+    <p>Open a store with the account you already use. Buying keeps working as before.</p>
+    <ul class="perks">
+      <li><i class="bi bi-patch-check-fill"></i> Get verified to start listing</li>
+      <li><i class="bi bi-hammer"></i> Auctions for physical and digital items</li>
+      <li><i class="bi bi-cash-coin"></i> Cash payments, no fees held by us</li>
+    </ul>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-card">
+      <h1>Open your store</h1>
+      <p class="muted">You can change these details later. Next, you'll upload documents so we can verify you.</p>
+      <form data-api="/api/accounts/seller/" data-redirect="/seller/verification/" data-success="Your store was created.">
+        <div class="alert alert-danger form-alert d-none" role="alert"></div>
+        <div class="mb-3"><label class="form-label" for="store_name">Store name</label>
+          <input class="form-control" id="store_name" name="store_name" required><div class="invalid-feedback" data-error-for="store_name"></div></div>
+        <div class="mb-3"><label class="form-label" for="store_description">What do you sell?</label>
+          <textarea class="form-control" id="store_description" name="store_description" rows="3"></textarea></div>
+        <button class="btn btn-primary w-100" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Create my store</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/dash.js' %}"></script>{% endblock %}

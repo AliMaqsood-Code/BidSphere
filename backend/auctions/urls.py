@@ -14,4 +14,5 @@ urlpatterns = [
     path("<int:pk>/auto-bid/", bidding.auto_bid),
     path("questions/<int:pk>/answer/", views.answer),
     path("<int:pk>/live/", views.live),
+    path("<int:pk>/cancel/", views.cancel),
 ]

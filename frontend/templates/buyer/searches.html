@@ -1,0 +1,49 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Saved searches{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Saved searches</h1><p class="muted mb-0">Reuse a search, or get an alert when a matching auction goes live.</p></div></div>
+
+{% if alerts %}
+<section class="panel">
+  <h2>New matches</h2>
+  {% for item in alerts %}
+  <a class="line-item{% if item.new %} is-new{% endif %}" href="/auctions/{{ item.alert.auction.pk }}/">
+    <span class="line-body"><strong>{{ item.alert.auction.title }}</strong><span class="muted">Matches “{{ item.alert.saved_search.name }}” · {{ item.alert.matched_at|ago }}</span></span>
+    {% if item.new %}<span class="chip">New</span>{% endif %}
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Your searches</h2>
+  {% for row in rows %}
+  <div class="line-item">
+    <span class="line-body"><strong>{{ row.search.name }}</strong><span class="muted">{{ row.summary }}</span></span>
+    <a class="btn btn-outline-primary btn-sm" href="{{ row.url }}">Run</a>
+    <button class="btn btn-outline-secondary btn-sm" type="button" data-click-api="/api/searches/{{ row.search.pk }}/" data-method="PATCH" data-json='{"is_alert_enabled": {% if row.search.is_alert_enabled %}false{% else %}true{% endif %}}'>{% if row.search.is_alert_enabled %}Alerts on{% else %}Alerts off{% endif %}</button>
+    <button class="btn btn-outline-danger btn-sm" type="button" data-click-api="/api/searches/{{ row.search.pk }}/" data-method="DELETE" data-confirm="Delete this saved search?">Delete</button>
+  </div>
+  {% empty %}<p class="muted mb-0">You have no saved searches yet.</p>{% endfor %}
+</section>
+
+<section class="panel">
+  <h2>Save a new search</h2>
+  <form data-api="/api/searches/" data-bools="is_alert_enabled" data-success="Search saved.">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="s-name">Name</label><input class="form-control" id="s-name" name="name" required placeholder="Cheap cameras"><div class="invalid-feedback" data-error-for="name"></div></div>
+      <div class="col-md-6"><label class="form-label" for="s-q">Words to look for</label><input class="form-control" id="s-q" name="query_text" placeholder="canon lens"></div>
+      <div class="col-md-4"><label class="form-label" for="s-cat">Category</label>
+        <select class="form-select" id="s-cat" name="category_id"><option value="">Any</option>{% for c in categories %}<option value="{{ c.id }}">{% if c.depth %}— {% endif %}{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-4"><label class="form-label" for="s-type">Type</label>
+        <select class="form-select" id="s-type" name="product_type"><option value="">Any</option><option value="physical">Physical</option><option value="digital">Digital</option></select></div>
+      <div class="col-md-2"><label class="form-label" for="s-min">Min (PKR)</label><input class="form-control" id="s-min" name="minimum_price" type="number" min="0"></div>
+      <div class="col-md-2"><label class="form-label" for="s-max">Max (PKR)</label><input class="form-control" id="s-max" name="maximum_price" type="number" min="0"></div>
+      <div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" id="s-alert" name="is_alert_enabled" checked><label class="form-check-label" for="s-alert">Alert me when a matching auction goes live</label></div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save search</button>
+  </form>
+</section>
+{% endblock %}

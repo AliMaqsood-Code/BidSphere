@@ -1,0 +1,48 @@
+{% extends "buyer/base.html" %}
+{% load static %}
+{% block title %}{% if auction %}Edit auction{% else %}New auction{% endif %}{% endblock %}
+{% block panel %}
+<a href="/seller/auctions/" class="back-link"><i class="bi bi-arrow-left"></i> All auctions</a>
+<div class="dash-head"><div><h1>{% if auction %}Edit auction{% else %}New auction{% endif %}</h1>
+  <p class="muted mb-0">Save a draft, or submit it for moderator approval.</p></div></div>
+{% if not products and not auction %}
+{% include "components/empty_state.html" with icon="box-seam" title="Create a product first" text="An auction needs a product to sell." action_url="/seller/products/new/" action_label="Create a product" %}
+{% else %}
+<form id="auction-form" {% if auction %}data-id="{{ auction.pk }}"{% endif %} novalidate>
+  <div class="alert alert-danger form-alert d-none" role="alert"></div>
+  <section class="panel"><h2>Product</h2>
+    {% if auction %}<p class="mb-0"><strong>{{ auction.product.name }}</strong> <span class="muted">({{ auction.product.get_product_type_display }})</span></p><input type="hidden" id="product-type" value="{{ auction.product.product_type }}">
+    {% else %}<label class="form-label" for="product_id">Choose a product</label>
+    <select class="form-select" id="product_id" name="product_id" required>{% for p in products %}<option value="{{ p.pk }}" data-type="{{ p.product_type }}" data-name="{{ p.name }}"{% if preselect == p.pk|stringformat:"s" %} selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>{% endif %}
+  </section>
+  <section class="panel"><h2>Listing</h2>
+    <div class="mb-3"><label class="form-label" for="title">Auction title</label><input class="form-control" id="title" name="title" value="{{ auction.title }}" required></div>
+    <div><label class="form-label" for="description">Extra details (optional)</label><textarea class="form-control" id="description" name="description" rows="3">{{ auction.description }}</textarea></div>
+  </section>
+  <section class="panel"><h2>Pricing (PKR)</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="starting_price">Starting price</label><input class="form-control" id="starting_price" name="starting_price" type="number" min="0" step="1" value="{{ auction.starting_price|stringformat:'s' }}" required><div class="invalid-feedback" data-error-for="starting_price"></div></div>
+      <div class="col-md-6"><label class="form-label" for="minimum_increment">Minimum bid increment</label><input class="form-control" id="minimum_increment" name="minimum_increment" type="number" min="1" step="1" value="{{ auction.minimum_increment|stringformat:'s' }}" required><div class="invalid-feedback" data-error-for="minimum_increment"></div></div>
+      <div class="col-md-6"><label class="form-label" for="reserve_price">Reserve price (optional)</label><input class="form-control" id="reserve_price" name="reserve_price" type="number" min="0" step="1" value="{{ auction.reserve_price|default_if_none:''|stringformat:'s' }}"><div class="form-text">If bidding ends below this, the item is not sold.</div></div>
+      <div class="col-md-6" id="fee-wrap"><label class="form-label" for="delivery_fee">Delivery fee</label><input class="form-control" id="delivery_fee" name="delivery_fee" type="number" min="0" step="1" value="{{ auction.delivery_fee|default_if_none:0|stringformat:'s' }}"><div class="form-text">Paid by the buyer on cash on delivery only.</div></div>
+    </div></section>
+  <section class="panel"><h2>Schedule</h2>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="start_at">Starts</label><input class="form-control" id="start_at" name="start_at" type="datetime-local" data-iso="{% if auction %}{{ auction.start_at|date:'c' }}{% endif %}" required><div class="invalid-feedback" data-error-for="start_at"></div></div>
+      <div class="col-md-6"><label class="form-label" for="end_at">Ends</label><input class="form-control" id="end_at" name="end_at" type="datetime-local" data-iso="{% if auction %}{{ auction.end_at|date:'c' }}{% endif %}" required><div class="invalid-feedback" data-error-for="end_at"></div></div>
+    </div></section>
+  <section class="panel"><h2>Auto-extension</h2>
+    <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="extension_enabled"{% if auction.extension_enabled %} checked{% endif %}><label class="form-check-label" for="extension_enabled">Extend the auction when a bid arrives near the end</label></div>
+    <div class="row g-3" id="extension-fields"{% if not auction.extension_enabled %} hidden{% endif %}>
+      <div class="col-md-4"><label class="form-label" for="extension_window_seconds">Window (seconds)</label><input class="form-control" id="extension_window_seconds" type="number" min="1" value="{{ auction.extension_window_seconds|default:300 }}"></div>
+      <div class="col-md-4"><label class="form-label" for="extension_seconds">Add (seconds)</label><input class="form-control" id="extension_seconds" type="number" min="1" value="{{ auction.extension_seconds|default:300 }}"></div>
+      <div class="col-md-4"><label class="form-label" for="max_extensions">Maximum extensions</label><input class="form-control" id="max_extensions" type="number" min="1" value="{{ auction.max_extensions|default:3 }}"></div>
+    </div></section>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-outline-secondary" type="submit" data-mode="draft"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save as draft</button>
+    <button class="btn btn-primary" type="submit" data-mode="submit">Save and submit for approval</button>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/seller.js' %}"></script>{% endblock %}

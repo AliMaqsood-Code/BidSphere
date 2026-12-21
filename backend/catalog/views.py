@@ -9,6 +9,10 @@ from .models import DigitalAsset, DigitalAssetVersion
 from .forms import ProductImageForm
 from .models import Category, Product
 
+from django.db.models import Q
+
+from .models import Category, ProductAttribute, ProductAttributeValue
+
 LOCKED = ["pending", "scheduled", "active", "ended", "sold"]
 
 
@@ -24,7 +28,54 @@ def product_data(product):
         "images": [image.image.url for image in product.images.all()],
     }
 
+def category_chain(category_id):
+    chain = []
+    while category_id and category_id not in chain:
+        chain.append(category_id)
+        category_id = (
+            Category.objects.filter(pk=category_id)
+            .values_list("parent_id", flat=True).first()
+        )
+    return chain
 
+
+def save_attributes(product, values):
+    if not isinstance(values, dict):
+        raise ValidationError("Attributes must be an object.")
+    allowed = ProductAttribute.objects.filter(
+        Q(category__isnull=True) | Q(category_id__in=category_chain(product.category_id))
+    )
+    by_id = {a.pk: a for a in allowed}
+    given = {}
+    for key, raw in values.items():
+        attribute = by_id.get(to_int(key))
+        if attribute is None:
+            raise ValidationError("That attribute does not belong to this category.")
+        given[attribute.pk] = text(raw)
+    existing = {v.attribute_id: v for v in product.attribute_values.all()}
+    for attribute in by_id.values():
+        if attribute.pk in given:
+            value = given[attribute.pk]
+            if value == "":
+                if attribute.is_required:
+                    raise ValidationError(f"{attribute.name} is required.")
+                if attribute.pk in existing:
+                    existing[attribute.pk].delete()
+                continue
+            row = existing.get(attribute.pk) or ProductAttributeValue(
+                product=product, attribute=attribute
+            )
+            row.value = value
+            try:
+                row.full_clean()
+            except ValidationError as error:
+                raise ValidationError(f"{attribute.name}: {' '.join(error.messages)}")
+            row.save()
+        elif attribute.is_required and attribute.pk not in existing:
+            raise ValidationError(f"{attribute.name} is required.")
+
+
+@transaction.atomic
 def save_product(product, data):
     for field in ("name", "description", "product_type", "condition"):
         if field in data:
@@ -36,6 +87,8 @@ def save_product(product, data):
         product.brand_id = None if brand in (None, "") else to_int(brand)
     product.full_clean()
     product.save()
+    if "attributes" in data:
+        save_attributes(product, data["attributes"])
     return product
 
 
@@ -105,3 +158,29 @@ def product_assets(request, pk):
     return JsonResponse(
         {"asset_id": asset.pk, "version": version.version_number}, status=201
     )
+
+@api_view(["DELETE"])
+@transaction.atomic
+def product_image(request, pk, image_id):
+    product = editable_product(request.user, pk)
+    image = product.images.get(pk=image_id)
+    was_primary = image.is_primary
+    image.image.delete(save=False)
+    image.delete()
+    if was_primary:
+        first = product.images.first()
+        if first:
+            first.is_primary = True
+            first.save()
+    return JsonResponse({"ok": True})
+
+
+@api_view(["POST"])
+@transaction.atomic
+def image_primary(request, pk, image_id):
+    product = editable_product(request.user, pk)
+    image = product.images.get(pk=image_id)
+    product.images.filter(is_primary=True).update(is_primary=False)
+    image.is_primary = True
+    image.save()
+    return JsonResponse({"ok": True})

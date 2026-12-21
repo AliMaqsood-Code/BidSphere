@@ -1,0 +1,11 @@
+{% extends "buyer/base.html" %}
+{% block title %}Watchlist{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Watchlist</h1><p class="muted mb-0">Auctions you saved. Tap the heart to remove one.</p></div></div>
+<template id="watch-empty">{% include "components/empty_state.html" with icon="heart" title="Your watchlist is empty" text="Tap the heart on any auction to keep an eye on it." action_url="/auctions/" action_label="Browse auctions" %}</template>
+{% if cards %}
+<div id="watch-results" class="auction-grid">{% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}</div>
+{% else %}
+{% include "components/empty_state.html" with icon="heart" title="Your watchlist is empty" text="Tap the heart on any auction to keep an eye on it." action_url="/auctions/" action_label="Browse auctions" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block panel %}
+<a href="/seller/orders/" class="back-link"><i class="bi bi-arrow-left"></i> All orders</a>
+<div class="dash-head"><div><h1>Order {{ order.order_number }}</h1><p class="muted mb-0">Won {{ order.created_at|date:"j M Y" }} · Buyer {{ buyer }}</p></div>
+  <span class="state state--{{ order.status }}">{{ order.get_status_display }}</span></div>
+<div class="callout callout--{{ step.1 }}"><i class="bi bi-{% if step.1 == 'action' %}arrow-right-circle-fill{% elif step.1 == 'done' %}check-circle-fill{% else %}hourglass-split{% endif %}"></i><span><strong>Next step:</strong> {{ step.0 }}</span></div>
+
+<div class="order-grid"><div class="order-col">
+  <section class="panel"><h2>What to do</h2>
+    {% if can_confirm %}<p>The buyer chose <strong>{{ payment.get_method_display }}</strong>. Confirm that you can fulfil the order.</p>
+    <button class="btn btn-primary" type="button" data-click-api="/api/orders/{{ order.pk }}/confirm/" data-method="POST" data-confirm="Confirm this order?" data-confirm-button="Confirm" data-danger="0">Confirm order</button>{% endif %}
+
+    {% if can_ship %}<form data-api="/api/orders/{{ order.pk }}/ship/" data-success="Marked as shipped.">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <div class="row g-2"><div class="col-md-6"><label class="form-label" for="carrier">Carrier</label><input class="form-control" id="carrier" name="carrier" placeholder="TCS, Leopards…"></div>
+        <div class="col-md-6"><label class="form-label" for="tracking">Tracking number</label><input class="form-control" id="tracking" name="tracking"></div></div>
+      <button class="btn btn-primary mt-2" type="submit">Mark as shipped</button></form>{% endif %}
+
+    {% if can_track %}<form class="mb-3" data-api="/api/orders/{{ order.pk }}/tracking/" data-success="Tracking updated.">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <div class="row g-2"><div class="col-md-4"><label class="form-label" for="t-status">Update type</label><select class="form-select" id="t-status" name="status"><option value="in_transit">In transit</option><option value="update">General update</option></select></div>
+        <div class="col-md-4"><label class="form-label" for="t-loc">Location</label><input class="form-control" id="t-loc" name="location"></div>
+        <div class="col-md-4"><label class="form-label" for="t-desc">Note</label><input class="form-control" id="t-desc" name="description"></div></div>
+      <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Add tracking update</button></form>
+      <button class="btn btn-primary" type="button" data-click-api="/api/orders/{{ order.pk }}/delivered/" data-method="POST" data-confirm="Has the order been delivered?" data-confirm-button="Yes, delivered" data-danger="0">Mark as delivered</button>{% endif %}
+
+    {% if can_handover %}<p>The buyer will collect the item. Arrange a time, then mark the hand-over once they have it.</p>
+    <button class="btn btn-primary" type="button" data-click-api="/api/orders/{{ order.pk }}/delivered/" data-method="POST" data-confirm="Did you hand the item over?" data-confirm-button="Yes, handed over" data-danger="0">Item handed over</button>{% endif %}
+
+    {% if can_cash %}<form data-api="/api/orders/{{ order.pk }}/cash/" data-success="Cash payment recorded." data-confirm="Have you really received {{ order.total_amount|pkr }} in cash?" data-confirm-button="Yes, I received it" class="mt-2">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <p class="mb-2">Amount to collect: <strong>{{ order.total_amount|pkr }}</strong>{% if digital %}. The buyer's download unlocks as soon as you record this.{% endif %}</p>
+      <label class="form-label" for="cash-note">Note (optional)</label><input class="form-control" id="cash-note" name="note">
+      <button class="btn btn-success mt-2" type="submit">Record cash received</button></form>{% endif %}
+
+    {% if not can_confirm and not can_ship and not can_track and not can_handover and not can_cash %}<p class="muted mb-0">Nothing to do right now.</p>{% endif %}
+  </section>
+
+  {% if events %}<section class="panel"><h2>Tracking{% if shipment.tracking_number %} <span class="muted fs-6">{{ shipment.carrier_name }} {{ shipment.tracking_number }}</span>{% endif %}</h2>
+    <ul class="timeline">{% for e in events %}<li><strong>{{ e.status|title }}</strong>{% if e.location %} · {{ e.location }}{% endif %}<span class="muted d-block">{{ e.event_at|date:"j M Y, g:i A" }}{% if e.description %} · {{ e.description }}{% endif %}</span></li>{% endfor %}</ul></section>{% endif %}
+
+  {% for d in disputes %}<section class="panel"><div class="panel-head"><h2>Dispute</h2><span class="state state--{% if d.open %}disputed{% else %}completed{% endif %}">{{ d.obj.get_status_display }}</span></div>
+    <p class="mb-1"><strong>{{ d.obj.reason }}</strong>: {{ d.obj.description }}</p>
+    {% for m in d.messages %}<div class="chat-line"><strong>{{ m.who }}</strong> <span class="muted small">{{ m.at|ago }}</span><br>{{ m.text }}</div>{% endfor %}
+    {% if d.obj.resolution %}<p class="callout callout--done mt-2"><i class="bi bi-check-circle-fill"></i><span><strong>Resolution:</strong> {{ d.obj.resolution }}</span></p>{% endif %}
+    {% if d.open %}<form class="mt-2" data-api="/api/disputes/{{ d.obj.pk }}/" data-success="Reply sent.">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <label class="visually-hidden" for="dm-{{ d.obj.pk }}">Your reply</label><textarea class="form-control" id="dm-{{ d.obj.pk }}" name="message" rows="2" required placeholder="Reply to the buyer"></textarea>
+      <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Send reply</button></form>{% endif %}</section>{% endfor %}
+
+  {% for r in returns %}<section class="panel"><h2>Return request</h2>
+    <p class="mb-2"><strong>{{ r.get_status_display }}</strong>: {{ r.description }}</p>
+    {% if r.status == "pending" %}<button class="btn btn-primary btn-sm" type="button" data-click-api="/api/orders/returns/{{ r.pk }}/approve/" data-method="POST" data-confirm="Approve this return?" data-confirm-button="Approve" data-danger="0">Approve</button>
+      <button class="btn btn-outline-danger btn-sm" type="button" data-click-api="/api/orders/returns/{{ r.pk }}/reject/" data-method="POST" data-confirm="Reject this return?" data-confirm-button="Reject">Reject</button>
+    {% elif r.status == "approved" %}<button class="btn btn-success btn-sm" type="button" data-click-api="/api/orders/returns/{{ r.pk }}/complete/" data-method="POST" data-confirm="Mark the return as completed?" data-confirm-button="Completed" data-danger="0">Mark completed</button>{% endif %}</section>{% endfor %}
+</div>
+
+<aside class="order-col">
+  <section class="panel"><h2>Items</h2>{% for item in items %}<p class="mb-1"><strong>{{ item.product_name }}</strong><br><span class="muted">{{ item.quantity }} × {{ item.unit_price|pkr }}</span></p>{% endfor %}
+    <dl class="panel-stats mt-3 mb-0"><div><dt>Winning bid</dt><dd>{{ order.subtotal|pkr }}</dd></div><div><dt>Delivery fee</dt><dd>{{ order.delivery_fee|pkr }}</dd></div>
+      {% if order.discount_amount %}<div><dt>Discount</dt><dd>− {{ order.discount_amount|pkr }}</dd></div>{% endif %}
+      <div><dt>Cash to collect</dt><dd class="price">{{ order.total_amount|pkr }}</dd></div><div><dt>Payment</dt><dd>{% if payment %}{{ payment.get_method_display }}{% else %}Not chosen{% endif %}</dd></div></dl></section>
+  {% if not digital %}<section class="panel"><h2>Ship to</h2>{% if address %}<p class="mb-0"><strong>{{ address.recipient_name }}</strong><br>{{ address.address_line_1 }}{% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %}<br>{{ address.city }}, {{ address.country }}<br>{{ address.phone_number }}</p>{% else %}<p class="muted mb-0">{% if payment.method == "cash_collection" %}The buyer will collect.{% else %}No address yet.{% endif %}</p>{% endif %}</section>{% endif %}
+  <section class="panel"><h2>Message the buyer</h2>
+    <form data-api="/api/conversations/" data-redirect="/buyer/messages/{id}/" data-success="Message sent.">
+      <div class="alert alert-danger form-alert d-none" role="alert"></div><input type="hidden" name="order_id" value="{{ order.pk }}">
+      <label class="visually-hidden" for="buyer-message">Message</label><textarea class="form-control" id="buyer-message" name="message" rows="3" required placeholder="Arrange delivery or hand-over"></textarea>
+      <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Send message</button></form></section>
+</aside></div>
+{% endblock %}

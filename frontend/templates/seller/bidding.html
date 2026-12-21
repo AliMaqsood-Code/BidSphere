@@ -1,0 +1,15 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Bidding activity{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Bidding activity</h1><p class="muted mb-0">Live auctions and the latest bids. Bidder names are partly hidden.</p></div></div>
+<section class="panel"><h2>Live auctions</h2>
+  {% if live %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Auction</th><th>Current bid</th><th>Bids</th><th>Leader</th><th>Time left</th></tr></thead>
+    <tbody>{% for row in live %}<tr><td><a href="/auctions/{{ row.a.pk }}/">{{ row.a.title }}</a></td><td class="price">{{ row.a.current_price|pkr }}</td><td>{{ row.a.bid_count }}</td><td>{{ row.leader }}</td>
+      <td>{% include "components/countdown.html" with status="active" end_at=row.a.end_at start_at=row.a.start_at %}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="muted mb-0">No live auctions right now.</p>{% endif %}</section>
+<section class="panel"><h2>Latest bids</h2>
+  {% for item in feed %}<div class="line-item"><span class="line-body"><strong>{{ item.bid.amount|pkr }}{% if item.bid.is_automatic %} <span class="chip">auto</span>{% endif %}</strong>
+    <span class="muted">{{ item.who }} on <a href="/auctions/{{ item.bid.auction.pk }}/">{{ item.bid.auction.title }}</a></span></span><span class="muted small">{{ item.bid.created_at|ago }}</span></div>
+  {% empty %}<p class="muted mb-0">No bids yet.</p>{% endfor %}</section>
+{% endblock %}

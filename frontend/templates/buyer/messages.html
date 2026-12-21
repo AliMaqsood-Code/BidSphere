@@ -1,0 +1,19 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Messages{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Messages</h1><p class="muted mb-0">Conversations with sellers about auctions and orders.</p></div></div>
+{% for row in rows %}
+<a class="line-item won-item" href="/buyer/messages/{{ row.c.pk }}/">
+  <span class="line-thumb"><i class="bi bi-chat-dots"></i></span>
+  <span class="line-body">
+    <strong>{{ row.with }} <span class="muted fw-normal">· {{ row.c.subject|default:"Conversation" }}</span></strong>
+    <span class="muted text-truncate">{% if row.last %}{{ row.last.message_text|truncatechars:90 }}{% else %}No messages yet{% endif %}</span>
+  </span>
+  <span class="text-end">{% if row.unread %}<em class="badge-count">{{ row.unread }}</em>{% endif %}
+    <span class="muted small d-block">{{ row.c.updated_at|ago }}</span></span>
+</a>
+{% empty %}
+{% include "components/empty_state.html" with icon="chat-dots" title="No conversations yet" text="Message a seller from one of your orders and it will appear here." action_url="/buyer/orders/" action_label="View orders" %}
+{% endfor %}
+{% endblock %}

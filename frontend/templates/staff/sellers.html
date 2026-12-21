@@ -1,0 +1,18 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Seller verification{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Seller verification</h1><p class="muted mb-0">Check documents, then approve, reject or suspend a store.</p></div>
+  <form class="d-flex gap-2" method="get"><input type="hidden" name="tab" value="{{ tab }}"><label class="visually-hidden" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Store or email"><button class="btn btn-outline-secondary" type="submit">Search</button></form></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ label }} <span class="count">{{ counts|attr:key }}</span></a>{% endfor %}</div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Store</th><th>Owner</th><th>Documents</th><th>Auctions</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for s in rows %}<tr>
+    <td><strong>{{ s.store_name }}</strong></td><td>{{ s.user.email }}</td>
+    <td>{{ s.doc_count }}{% if s.pending_docs %} <span class="chip">{{ s.pending_docs }} to review</span>{% endif %}</td><td>{{ s.auction_count }}</td>
+    <td><span class="state state--{% if s.verification_status == 'approved' %}completed{% elif s.verification_status == 'rejected' %}cancelled{% else %}pending_payment{% endif %}">{{ s.get_verification_status_display }}</span>{% if s.is_suspended %} <span class="state state--cancelled">Suspended</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="/staff/sellers/{{ s.pk }}/">Review</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% include "components/empty_state.html" with icon="patch-check" title="No sellers here" text="Nothing matches this filter." %}{% endif %}
+{% endblock %}

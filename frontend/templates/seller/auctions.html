@@ -1,0 +1,25 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Auctions{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Auctions</h1><p class="muted mb-0">Everything you've listed.</p></div>
+  <a class="btn btn-primary" href="/seller/auctions/new/"><i class="bi bi-plus-lg"></i> New auction</a></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}">{{ label }} <span class="count">{{ counts|attr:key }}</span></a>{% endfor %}</div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Auction</th><th>Current bid</th><th>Bids</th><th>Ends</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td><a class="line-item p-0 border-0" href="/auctions/{{ row.a.pk }}/"><span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+      <span class="line-body"><strong>{{ row.a.title }}</strong>{% if row.reason %}<span class="text-danger small"><i class="bi bi-x-circle"></i> {{ row.reason }}</span>{% endif %}</span></a></td>
+    <td class="price">{{ row.a.current_price|pkr }}</td><td>{{ row.a.bid_count }}</td><td>{{ row.a.end_at|date:"j M, g:i A" }}</td>
+    <td>{% include "components/status_badge.html" with status=row.a.status %}</td>
+    <td class="text-end text-nowrap">
+      {% if row.can_edit %}<a class="btn btn-outline-secondary btn-sm" href="/seller/auctions/{{ row.a.pk }}/edit/">Edit</a>
+      <button class="btn btn-primary btn-sm" type="button" data-click-api="/api/auctions/{{ row.a.pk }}/submit/" data-method="POST" data-confirm="Submit this auction for approval?" data-confirm-button="Submit" data-danger="0">Submit</button>{% endif %}
+      {% if row.can_cancel %}<button class="btn btn-outline-danger btn-sm" type="button" data-click-api="/api/auctions/{{ row.a.pk }}/cancel/" data-method="POST" data-confirm="Cancel this auction?" data-confirm-button="Cancel auction">Cancel</button>{% endif %}
+      {% if not row.can_edit and not row.can_cancel %}<a class="btn btn-outline-secondary btn-sm" href="/auctions/{{ row.a.pk }}/">View</a>{% endif %}
+    </td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% include "components/empty_state.html" with icon="hammer" title="No auctions here" text="Create an auction from one of your products." action_url="/seller/auctions/new/" action_label="New auction" %}
+{% endif %}
+{% endblock %}

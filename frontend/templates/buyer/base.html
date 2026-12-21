@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}page-dash{% endblock %}
+{% block content %}
+<div class="container-xl dash">
+  <aside class="dash-nav" aria-label="Your account">
+    <p class="dash-hello d-none d-lg-block">Hello, <strong>{{ user.first_name|default:user.username }}</strong></p>
+    <nav>
+      {% for item in nav %}
+      <a href="{{ item.url }}" class="{% if item.current %}is-active{% endif %}"{% if item.current %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}"></i><span>{{ item.label }}</span>{% if item.badge %}<em class="badge-count">{{ item.badge }}</em>{% endif %}</a>
+      <a href="{{ item.url }}" class="{% if item.current %}is-active{% endif %}"{% if item.current %} aria-current="page"{% endif %}><i class="bi bi-{{ item.icon }}"></i><span>{{ item.label }}</span></a>
+      {% else %}
+      <span class="is-soon"><i class="bi bi-{{ item.icon }}"></i><span>{{ item.label }}</span><em>Soon</em></span>
+      {% endif %}
+      {% endfor %}
+    </nav>
+  </aside>
+  <section class="dash-main">{% block panel %}{% endblock %}</section>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/dash.js' %}"></script>{% block more_scripts %}{% endblock %}{% endblock %}

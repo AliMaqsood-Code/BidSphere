@@ -1,0 +1,36 @@
+{% extends "buyer/base.html" %}
+{% block title %}Addresses{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Addresses</h1><p class="muted mb-0">Used for cash-on-delivery orders.</p></div>
+  <button class="btn btn-primary" type="button" data-add-address><i class="bi bi-plus-lg"></i> Add address</button></div>
+<div class="address-grid">
+  {% for a in addresses %}
+  <article class="address-card{% if a.is_default %} is-default{% endif %}">
+    <div class="panel-head"><strong>{{ a.label }}</strong>{% if a.is_default %}<span class="chip">Default</span>{% endif %}</div>
+    <p class="mb-2">{{ a.recipient_name }}<br>{{ a.address_line_1 }}{% if a.address_line_2 %}, {{ a.address_line_2 }}{% endif %}<br>{{ a.city }}{% if a.state_or_region %}, {{ a.state_or_region }}{% endif %}, {{ a.country }}<br>{{ a.phone_number }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-edit-address data-id="{{ a.pk }}" data-is_default="{% if a.is_default %}1{% else %}0{% endif %}"{% for name in names %} data-{{ name }}="{{ a|attr:name }}"{% endfor %}>Edit</button>
+      {% if not a.is_default %}<button class="btn btn-outline-secondary btn-sm" type="button" data-default-address="{{ a.pk }}">Make default</button>{% endif %}
+      <button class="btn btn-outline-danger btn-sm" type="button" data-delete-address="{{ a.pk }}">Delete</button>
+    </div>
+  </article>
+  {% empty %}
+  <div class="w-100">{% include "components/empty_state.html" with icon="geo-alt" title="No addresses yet" text="Add one to use cash on delivery." %}</div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="address-modal" tabindex="-1" aria-labelledby="address-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content" id="address-form" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="address-title">Add address</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <div class="row g-3">{% for name, label, required in fields %}
+        <div class="col-md-6"><label class="form-label" for="a-{{ name }}">{{ label }}</label>
+          <input class="form-control" id="a-{{ name }}" name="{{ name }}"{% if required %} required{% endif %}>
+          <div class="invalid-feedback" data-error-for="{{ name }}"></div></div>{% endfor %}
+        <div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" id="a-default" name="is_default"><label class="form-check-label" for="a-default">Make this my default address</label></div>
+      </div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save address</button></div>
+  </form></div>
+</div>
+{% endblock %}
