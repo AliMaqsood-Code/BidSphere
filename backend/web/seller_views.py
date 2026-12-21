@@ -7,6 +7,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from catalog.models import Brand, Product
 from catalog.views import LOCKED
 from . import buyer as buyer_logic
+from .detail import mask
+
 
 from . import seller as logic
 from .detail import first_image

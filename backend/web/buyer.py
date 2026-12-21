@@ -324,7 +324,6 @@ def conversation_rows(user):
 def thread_context(user, conversation):
     others = [p for p in conversation.participants.all() if p.pk != user.pk]
     link = ""
-    link = ""
     if conversation.order_id and conversation.order.buyer_id == user.pk:
         link = f"/buyer/orders/{conversation.order_id}/"
     elif conversation.order_id and conversation.order.seller.user_id == user.pk:

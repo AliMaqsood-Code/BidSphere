@@ -3,7 +3,7 @@
 {% block title %}Dispute {{ order.order_number }}{% endblock %}
 {% block panel %}
 <a href="/staff/disputes/" class="back-link"><i class="bi bi-arrow-left"></i> All disputes</a>
-<div class="dash-head"><div><h1>Dispute on {{ order.order_number }}</h1><p class="muted mb-0">Buyer {{ buyer.email }} · Seller {{ seller.store_name }} ({{ seller.user.email }}) · Order total {{ order.total_amount|pkr }}</p></div>
+<div class="dash-head"><div><h1>Dispute on {{ order.order_number }}</h1><p class="muted mb-0">Buyer ({{ buyer.email }}) · Seller {{ seller.store_name }} ({{ seller.user.email }}) · Order total {{ order.total_amount|pkr }}</p></div>
   <span class="state state--{% if dispute.status == 'resolved' %}completed{% elif dispute.status == 'rejected' %}cancelled{% else %}disputed{% endif %}">{{ dispute.get_status_display }}</span></div>
 <section class="panel"><h2>{{ dispute.reason }}</h2><p>{{ dispute.description }}</p>
   {% for m in messages %}<div class="chat-line"><strong>{{ m.who }}</strong> <span class="muted small">{{ m.at|ago }}</span><br>{{ m.text }}</div>{% endfor %}
