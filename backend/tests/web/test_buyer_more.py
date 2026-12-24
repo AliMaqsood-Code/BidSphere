@@ -49,7 +49,11 @@ class MessageTests(MoreCase):
         thread = self.html(f"/buyer/messages/{conversation.pk}/")
         self.assertIn("Hello buyer", thread)
         self.assertFalse(conversation.messages.filter(is_read=False).exists())
-        self.assertNotIn("badge-count", self.html("/buyer/messages/"))
+        response = self.client.get("/buyer/messages/")
+        self.assertEqual(response.context["rows"][0]["unread"], 0)
+        badges = {item["key"]: item["badge"] for item in response.context["nav"]}
+        self.assertEqual(badges["messages"], 0)
+        self.assertEqual(badges["notifications"], 1)
 
     def test_strangers_cannot_open_a_thread(self):
         conversation = self.chat()

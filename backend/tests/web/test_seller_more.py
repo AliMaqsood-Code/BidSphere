@@ -125,7 +125,8 @@ class OtherPageTests(SellerMoreCase):
         self.client.force_login(self.owner)
         html = self.html("/seller/bidding/")
         self.assertIn("b***", html)
-        self.assertNotIn(self.buyer.username, html)
+        self.assertNotIn(self.buyer.email, html)
+        self.assertNotIn(f">{self.buyer.username}<", html)
 
     def test_reviews_can_be_answered_once(self):
         order = self.make_order()

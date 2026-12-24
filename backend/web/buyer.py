@@ -330,6 +330,7 @@ def thread_context(user, conversation):
         link = f"/seller/orders/{conversation.order_id}/"
     elif conversation.auction_id:
         link = f"/auctions/{conversation.auction_id}/"
+    messages = comms.read_messages(conversation, user).select_related("sender")
     return {
         "conversation": conversation, "link": link,
         "with": ", ".join(person_label(p) for p in others) or "BidSphere",
