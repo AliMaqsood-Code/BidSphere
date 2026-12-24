@@ -40,7 +40,7 @@ class AccessTests(StaffCase):
         self.client.force_login(self.boss)
         html = self.html("/staff/")
         self.assertIn("<span>Coupons</span>", html)
-        self.assertIn("Soon", html)
+        self.assertNotIn("Soon", html)
 
 
 class OverviewTests(StaffCase):

@@ -49,4 +49,10 @@ urlpatterns = [
     path("staff/disputes/", staff_views.disputes, name="staff-disputes"),
     path("staff/disputes/<int:pk>/", staff_views.dispute_page, name="staff-dispute"),
     path("staff/restrictions/", staff_views.restrictions, name="staff-restrictions"),
+    path("staff/users/", staff_views.users, name="staff-users"),
+    path("staff/categories/", staff_views.categories, name="staff-categories"),
+    path("staff/brands/", staff_views.brands, name="staff-brands"),
+    path("staff/coupons/", staff_views.coupons, name="staff-coupons"),
+    path("staff/promotions/", staff_views.promotions, name="staff-promotions"),
+    path("staff/logs/", staff_views.logs, name="staff-logs"),
 ]

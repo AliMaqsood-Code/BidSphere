@@ -3,6 +3,7 @@ from functools import wraps
 from django.contrib import messages as flash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+from django.core.paginator import Paginator
 
 from accounts.models import SellerProfile
 from moderation.models import Dispute
@@ -87,3 +88,64 @@ def dispute_page(request, pk):
 def restrictions(request):
     return page(request, "restrictions", "staff/restrictions.html",
                 {"rows": logic.restriction_rows()})
+
+def admin_required(view):
+    @staff_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_superuser:
+            flash.error(request, "Only administrators can open that page.")
+            return redirect("/staff/")
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+def paginate(request, queryset, per=25):
+    page_obj = Paginator(queryset, per).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    return {
+        "page_obj": page_obj, "query_string": params.urlencode(),
+        "page_range": list(page_obj.paginator.get_elided_page_range(
+            page_obj.number, on_each_side=1, on_ends=1)),
+    }
+
+
+@admin_required
+def users(request):
+    tab, q = tab_of(request, logic.USER_TABS, "all"), request.GET.get("q", "").strip()
+    queryset, counts = logic.user_queryset(tab, q)
+    paging = paginate(request, queryset)
+    rows = [{"u": u, "role": logic.role_of(u)} for u in paging["page_obj"]]
+    return page(request, "users", "staff/users.html", {
+        "rows": rows, "tab": tab, "tabs": logic.USER_TABS, "counts": counts, "q": q, **paging,
+    })
+
+
+@admin_required
+def categories(request):
+    rows, options = logic.category_tree()
+    return page(request, "categories", "staff/categories.html", {"rows": rows, "options": options})
+
+
+@admin_required
+def brands(request):
+    return page(request, "brands", "staff/brands.html", {"rows": logic.brand_rows()})
+
+
+@admin_required
+def coupons(request):
+    return page(request, "coupons", "staff/coupons.html", {"rows": logic.coupon_rows()})
+
+
+@admin_required
+def promotions(request):
+    return page(request, "promotions", "staff/promotions.html", {"rows": logic.promotion_rows()})
+
+
+@admin_required
+def logs(request):
+    q = request.GET.get("q", "").strip()
+    paging = paginate(request, logic.log_queryset(q), per=50)
+    return page(request, "logs", "staff/logs.html", {"q": q, **paging})

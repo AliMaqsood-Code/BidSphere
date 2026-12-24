@@ -7,6 +7,8 @@ from django.utils import timezone
 from accounts.models import SellerProfile, User
 from auctions.models import Auction, AuctionReport
 from bidding.models import BidderRestriction
+from catalog.models import Brand, Category
+from promotions.models import Coupon, Promotion
 from moderation.models import AdminActionLog, Dispute, UserReport
 from orders.models import Order
 
@@ -21,12 +23,12 @@ NAV = [
     ("reports", "Reports", "flag", "/staff/reports/", True, False),
     ("disputes", "Disputes", "shield-exclamation", "/staff/disputes/", True, False),
     ("restrictions", "Restrictions", "slash-circle", "/staff/restrictions/", True, False),
-    ("users", "Users", "people", "/staff/users/", False, True),
-    ("categories", "Categories", "diagram-3", "/staff/categories/", False, True),
-    ("brands", "Brands", "tags", "/staff/brands/", False, True),
-    ("promotions", "Promotions", "megaphone", "/staff/promotions/", False, True),
-    ("coupons", "Coupons", "ticket-perforated", "/staff/coupons/", False, True),
-    ("logs", "Activity log", "journal-text", "/staff/logs/", False, True),
+    ("users", "Users", "people", "/staff/users/", True, True),
+    ("categories", "Categories", "diagram-3", "/staff/categories/", True, True),
+    ("brands", "Brands", "tags", "/staff/brands/", True, True),
+    ("promotions", "Promotions", "megaphone", "/staff/promotions/", True, True),
+    ("coupons", "Coupons", "ticket-perforated", "/staff/coupons/", True, True),
+    ("logs", "Activity log", "journal-text", "/staff/logs/", True, True),
 ]
 AUCTION_GROUPS = {
     "pending": ["pending"], "live": ["active"], "scheduled": ["scheduled"],
@@ -197,3 +199,103 @@ def restriction_rows():
         BidderRestriction.objects.filter(is_active=True)
         .select_related("user", "auction", "restricted_by").order_by("-id")
     )
+
+USER_TABS = [("all", "All"), ("staff", "Staff"), ("sellers", "Sellers"), ("inactive", "Inactive")]
+STATUS_CLASS = {"Active": "completed", "Upcoming": "pending_payment", "Expired": "cancelled",
+                "Disabled": "cancelled", "Used up": "cancelled"}
+
+
+def role_of(user):
+    if user.is_superuser:
+        return "Administrator"
+    if user.is_staff:
+        return "Moderator"
+    return "Seller" if getattr(user, "seller_profile", None) else "Buyer"
+
+
+def user_queryset(tab, q=""):
+    users = User.objects.select_related("seller_profile").order_by("-id")
+    if q:
+        users = users.filter(
+            Q(email__icontains=q) | Q(username__icontains=q)
+            | Q(first_name__icontains=q) | Q(last_name__icontains=q)
+        )
+    counts = {
+        "all": users.count(),
+        "staff": users.filter(is_staff=True).count(),
+        "sellers": users.filter(seller_profile__isnull=False).count(),
+        "inactive": users.filter(is_active=False).count(),
+    }
+    if tab == "staff":
+        users = users.filter(is_staff=True)
+    elif tab == "sellers":
+        users = users.filter(seller_profile__isnull=False)
+    elif tab == "inactive":
+        users = users.filter(is_active=False)
+    return users, counts
+
+
+def category_tree():
+    categories = list(Category.objects.annotate(n=Count("products")).order_by("name"))
+    children = {}
+    for category in categories:
+        children.setdefault(category.parent_id, []).append(category)
+    rows = []
+
+    def walk(parent_id, depth):
+        if depth > 5:
+            return
+        for category in children.get(parent_id, []):
+            rows.append({"c": category, "depth": depth})
+            walk(category.pk, depth + 1)
+
+    walk(None, 0)
+    return rows, [{"id": c.pk, "name": c.name} for c in categories]
+
+
+def brand_rows():
+    return list(Brand.objects.annotate(n=Count("products")).order_by("name"))
+
+
+def coupon_rows():
+    now = timezone.now()
+    rows = []
+    for coupon in Coupon.objects.annotate(used=Count("redemptions")).order_by("-id"):
+        if not coupon.is_active:
+            status = "Disabled"
+        elif coupon.usage_limit is not None and coupon.used >= coupon.usage_limit:
+            status = "Used up"
+        elif coupon.starts_at > now:
+            status = "Upcoming"
+        elif coupon.ends_at <= now:
+            status = "Expired"
+        else:
+            status = "Active"
+        rows.append({"c": coupon, "status": status, "cls": STATUS_CLASS[status]})
+    return rows
+
+
+def promotion_rows():
+    now = timezone.now()
+    rows = []
+    for promotion in Promotion.objects.order_by("-id"):
+        if not promotion.is_active:
+            status = "Disabled"
+        elif promotion.starts_at > now:
+            status = "Upcoming"
+        elif promotion.ends_at <= now:
+            status = "Expired"
+        else:
+            status = "Active"
+        rows.append({"p": promotion, "status": status, "cls": STATUS_CLASS[status]})
+    return rows
+
+
+def log_queryset(q=""):
+    logs = AdminActionLog.objects.select_related("admin_user").order_by("-id")
+    if q:
+        logs = logs.filter(
+            Q(action_type__icontains=q) | Q(description__icontains=q)
+            | Q(target_model__icontains=q) | Q(admin_user__username__icontains=q)
+        )
+    return logs

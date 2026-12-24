@@ -1,0 +1,15 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Activity log{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Activity log</h1><p class="muted mb-0">A permanent record of moderator and administrator actions. Entries can't be edited or deleted.</p></div>
+  <form class="d-flex gap-2" method="get"><label class="visually-hidden" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Action, person or note"><button class="btn btn-outline-secondary" type="submit">Search</button></form></div>
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Note</th></tr></thead>
+  <tbody>{% for log in page_obj %}<tr class="log-row">
+    <td class="small text-nowrap">{{ log.created_at|date:"j M Y, g:i A" }}</td><td>{{ log.admin_user.username }}</td>
+    <td><strong>{{ log.action_type }}</strong></td><td>{{ log.target_model }} #{{ log.target_object_id }}</td><td class="muted">{{ log.description|truncatechars:90 }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No entries yet.</td></tr>{% endfor %}</tbody></table></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

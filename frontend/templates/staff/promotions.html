@@ -1,0 +1,26 @@
+{% extends "buyer/base.html" %}
+{% load static %}
+{% block title %}Promotions{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Promotions</h1><p class="muted mb-0">Campaigns shown to visitors while they are running. They don't change prices; use coupons for discounts.</p></div>
+  <button class="btn btn-primary" type="button" data-crud-new><i class="bi bi-plus-lg"></i> New promotion</button></div>
+<div class="panel p-0">{% for row in rows %}
+  <div class="line-item px-3 promotion-row"><span class="line-body"><strong>{{ row.p.title }}</strong><span class="muted small">{{ row.p.starts_at|date:"j M Y" }} to {{ row.p.ends_at|date:"j M Y" }}{% if row.p.description %} · {{ row.p.description|truncatechars:70 }}{% endif %}</span></span>
+    <span class="state state--{{ row.cls }}">{{ row.status }}</span>
+    <button class="btn btn-outline-secondary btn-sm" type="button" data-crud-edit data-id="{{ row.p.pk }}" data-title="{{ row.p.title }}" data-description="{{ row.p.description }}" data-starts_at="{{ row.p.starts_at|date:'c' }}" data-ends_at="{{ row.p.ends_at|date:'c' }}" data-is_active="{% if row.p.is_active %}1{% else %}0{% endif %}">Edit</button>
+    <button class="btn btn-outline-{% if row.p.is_active %}danger{% else %}primary{% endif %} btn-sm" type="button" data-click-api="/api/admin/promotions/{{ row.p.pk }}/" data-method="PATCH" data-json='{"is_active": {% if row.p.is_active %}false{% else %}true{% endif %}}' data-confirm="{% if row.p.is_active %}Disable{% else %}Enable{% endif %} this promotion?" data-confirm-button="{% if row.p.is_active %}Disable{% else %}Enable{% endif %}" data-danger="{% if row.p.is_active %}1{% else %}0{% endif %}">{% if row.p.is_active %}Disable{% else %}Enable{% endif %}</button></div>
+{% empty %}<p class="p-3 muted mb-0">No promotions yet.</p>{% endfor %}</div>
+<div class="modal fade" id="crud-modal" tabindex="-1" aria-labelledby="crud-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="crud-form" data-endpoint="/api/admin/promotions/" data-noun="promotion" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="crud-title">New promotion</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <div class="mb-3"><label class="form-label" for="f-title">Title</label><input class="form-control" id="f-title" name="title" required><div class="invalid-feedback" data-error-for="title"></div></div>
+      <div class="mb-3"><label class="form-label" for="f-description">Description</label><textarea class="form-control" id="f-description" name="description" rows="2"></textarea></div>
+      <div class="row g-3"><div class="col-md-6"><label class="form-label" for="f-start">Starts</label><input class="form-control" id="f-start" name="starts_at" type="datetime-local" data-days="0" required></div>
+        <div class="col-md-6"><label class="form-label" for="f-end">Ends</label><input class="form-control" id="f-end" name="ends_at" type="datetime-local" data-days="14" required><div class="invalid-feedback" data-error-for="ends_at"></div></div></div>
+      <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="f-active" name="is_active" checked><label class="form-check-label" for="f-active">Active</label></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/admin_crud.js' %}"></script>{% endblock %}
