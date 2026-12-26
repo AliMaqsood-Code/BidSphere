@@ -1,1 +1,0 @@
-the main section still shows the create account option after we login

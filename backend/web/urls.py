@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import buyer_views, seller_views, staff_views, views
+from django.views.generic import TemplateView
 from .detail import first_image, mask
 
 urlpatterns = [
@@ -55,4 +56,16 @@ urlpatterns = [
     path("staff/coupons/", staff_views.coupons, name="staff-coupons"),
     path("staff/promotions/", staff_views.promotions, name="staff-promotions"),
     path("staff/logs/", staff_views.logs, name="staff-logs"),
+    path("help/", TemplateView.as_view(template_name="pages/help.html", extra_context={
+        "crumbs": [("Home", "/"), ("Help", "")]}), name="help"),
+    path("auction-rules/", TemplateView.as_view(template_name="pages/rules.html", extra_context={
+        "crumbs": [("Home", "/"), ("Auction rules", "")]}), name="auction-rules"),
+    path("about/", TemplateView.as_view(template_name="pages/about.html", extra_context={
+        "crumbs": [("Home", "/"), ("About", "")]}), name="about"),
+    path("contact/", TemplateView.as_view(template_name="pages/contact.html", extra_context={
+        "crumbs": [("Home", "/"), ("Contact", "")]}), name="contact"),
+    path("terms/", TemplateView.as_view(template_name="pages/terms.html", extra_context={
+        "crumbs": [("Home", "/"), ("Terms", "")]}), name="terms"),
+    path("privacy/", TemplateView.as_view(template_name="pages/privacy.html", extra_context={
+        "crumbs": [("Home", "/"), ("Privacy", "")]}), name="privacy"),
 ]

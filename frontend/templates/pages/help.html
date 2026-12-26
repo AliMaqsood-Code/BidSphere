@@ -1,0 +1,30 @@
+{% extends "pages/base_page.html" %}
+{% block title %}Help centre{% endblock %}
+{% block eyebrow %}Help{% endblock %}
+{% block heading %}How can we help?{% endblock %}
+{% block body %}
+<p class="lead muted">Quick answers about bidding, selling, payments and problems. Prices are always in Pakistani Rupees.</p>
+
+<h2>Buying</h2>
+<div class="faq">
+<details><summary>How do I place a bid?</summary><p>Open an auction and press <strong>Place a bid</strong>. You'll be asked to log in, then enter an amount at least as high as the minimum shown. You confirm before it is sent. Bids cannot be withdrawn.</p></details>
+<details><summary>What is automatic bidding?</summary><p>You set a maximum. BidSphere then bids for you, one increment at a time, only as far as needed to stay ahead, and never above your maximum. If two people set the same maximum, the earlier one wins.</p></details>
+<details><summary>Who can see my name?</summary><p>Other bidders only see the first letter of your username followed by asterisks, for example <em>m***</em>.</p></details>
+<details><summary>What happens when I win?</summary><p>An order is created. Open it under <strong>Orders</strong> in your dashboard, choose how you will pay, and follow the next step shown at the top of the page.</p></details>
+<details><summary>How do I pay?</summary><p>You pay the seller in cash. Choose <em>cash on delivery</em> or <em>cash on collection</em> for physical items, or <em>pay in person</em> for digital items. BidSphere never holds your money and does not take online payments.</p></details>
+<details><summary>Can I use a coupon?</summary><p>Yes. Enter the code on your order page while it is still waiting for payment. The discount applies to the winning bid only, never to bidding.</p></details>
+
+<h2>Selling</h2>
+<details><summary>How do I become a seller?</summary><p>Choose <strong>Become a seller</strong> in the account menu, create your store, and upload your documents under <strong>Verification</strong>. A moderator reviews them. You can prepare products and drafts while you wait.</p></details>
+<details><summary>Why isn't my auction live yet?</summary><p>Moderators check every listing before it reaches buyers. Track it under <strong>Auctions</strong> in the seller dashboard. If it is rejected, the reason is shown and you can edit and resubmit it.</p></details>
+<details><summary>How do digital products work?</summary><p>Upload the file on the product page. Buyers can download it only after you record their cash payment. The file is never shown publicly.</p></details>
+<details><summary>Can I cancel an auction?</summary><p>Yes, as long as it has no bids. Once someone has bid, contact a moderator.</p></details>
+<details><summary>What is a reserve price?</summary><p>A hidden minimum. If bidding ends below it, the item is not sold and no order is created.</p></details>
+
+<h2>Problems</h2>
+<details><summary>My item isn't as described. What can I do?</summary><p>Open the order and choose <strong>Open a dispute</strong>. A moderator will review it and both sides can add messages. For completed physical orders you can also <strong>request a return</strong>.</p></details>
+<details><summary>How do I report a listing?</summary><p>Press <strong>Report</strong> on the auction page. Moderators review every report.</p></details>
+<details><summary>I can't bid. Why?</summary><p>Sellers can't bid on their own auctions, and accounts restricted by moderators can't bid. The bidding page explains which applies.</p></details>
+</div>
+<p class="mt-4">Still stuck? <a href="/contact/">Contact us</a>.</p>
+{% endblock %}

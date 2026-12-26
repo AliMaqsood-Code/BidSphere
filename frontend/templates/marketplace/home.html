@@ -5,12 +5,16 @@
 <section class="hero">
   <div class="container-xl hero-inner">
     <div class="hero-copy">
-      <span class="pill-live"><span class="dot"></span> Live auctions every day</span>
+      <span class="pill-live"><span class="dot"></span> {% if user.is_authenticated %}Welcome back, {{ user.first_name|default:user.username }}{% else %}Live auctions every day{% endif %}</span>
       <h1>Rare finds. <span class="accent">Fair bids.</span><br>Delivered with trust.</h1>
       <p class="lead">Bid on curated physical and digital items from verified sellers across Pakistan, and pay in cash when it counts.</p>
       <div class="d-flex flex-wrap gap-2 mb-4">
         <a class="btn btn-primary btn-lg" href="/auctions/">Explore auctions <i class="bi bi-arrow-right"></i></a>
+        {% if user.is_authenticated %}
+        <a class="btn btn-outline-light btn-lg" href="/buyer/">My dashboard</a>
+        {% else %}
         <a class="btn btn-outline-light btn-lg" href="/register/">Create an account</a>
+        {% endif %}
       </div>
       <ul class="trust-row">
         <li><i class="bi bi-patch-check-fill"></i>Verified sellers</li>

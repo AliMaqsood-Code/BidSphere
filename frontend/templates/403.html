@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<section class="container-xl error-page">
+  <span class="error-code">403</span>
+  <h1>You don't have access to this page</h1>
+  <p class="muted">If you think this is a mistake, log in with the right account or contact us.</p>
+  <div class="d-flex gap-2 flex-wrap justify-content-center">
+    <a class="btn btn-primary" href="/">Go to the home page</a>
+    <a class="btn btn-outline-secondary" href="/contact/">Contact us</a>
+  </div>
+</section>
+{% endblock %}

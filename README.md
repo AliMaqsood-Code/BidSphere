@@ -18,17 +18,12 @@ The platform also includes seller verification, automatic bidding, notifications
 
 ## 2. Technology Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
-| Backend | Python, Django 5.2 LTS |
-| Database | SQLite |
-| ORM | Django ORM |
-| Frontend | HTML5, CSS3, Bootstrap 5 |
-| JavaScript | Vanilla JavaScript |
-| Charts | Chart.js |
-| Authentication | Django Authentication |
-| Media Storage | Django Media Storage |
-| Version Control | Git and GitHub |
+| Backend | Python 3.11 to 3.14, Django 5.2 LTS |
+| Database | SQLite (university project) |
+| Pages | Django templates, Bootstrap 5, vanilla JavaScript, Chart.js (dashboard charts) |
+| Fonts and icons | Manrope and Inter (Google Fonts), Bootstrap Icons, loaded from a CDN |
 
 ### Architecture decisions
 
@@ -42,6 +37,11 @@ The platform also includes seller verification, automatic bidding, notifications
 - Payments will be recorded as offline cash transactions; no payment gateway is integrated.
 - Product images and digital files will use Django media storage.
 - Redis, Celery, WebSockets, and other external infrastructure are not required for the planned demonstration.
+- One Django project. `backend/` holds all apps; `frontend/` holds templates and static files.
+- Pages are rendered by the server (`web` app). JavaScript calls the JSON API under `/api/` for actions such as bidding, watching and saving forms, using the same session login and CSRF protection.
+- Users log in with their email address.
+- All prices are in PKR. All payments are offline cash.
+- Roles: buyer, seller (a buyer with a store), moderator (`is_staff`) and administrator (`is_superuser`). Moderators review listings, sellers, reports and disputes; administrators also manage users, categories, brands, coupons, promotions and read the activity log.
 
 ## 3. User Roles
 
@@ -181,48 +181,24 @@ An invoice is generated for each order. Buyers can request a return for eligible
 | `promotions` | Coupons, campaigns and redemptions |
 | `moderation` | Disputes, user reports and administrative logs |
 | `search` | Saved searches and search alerts |
+| `web` | Server-rendered pages: marketplace, auction and bidding pages, buyer, seller and staff dashboards, static pages |
 
 ### Proposed project structure
 
 ```text
 BidSphere/
 ├── backend/
-│   ├── config/
-│   │   ├── __init__.py
-│   │   ├── settings.py
-│   │   ├── urls.py
-│   │   ├── asgi.py
-│   │   └── wsgi.py
-│   ├── accounts/
-│   ├── catalog/
-│   ├── auctions/
-│   │   └── management/
-│   │       └── commands/
-│   │           └── process_expired_auctions.py
-│   ├── bidding/
-│   ├── orders/
-│   ├── communications/
-│   ├── promotions/
-│   ├── moderation/
-│   ├── search/
-│   ├── media/              # public uploads (product images)
-│   ├── private_media/      # digital files and verification documents
-│   ├── manage.py
-│   └── requirements.txt
+│   ├── config/          settings, URLs, shared API helpers, test factories
+│   ├── accounts/ catalog/ auctions/ bidding/ orders/
+│   ├── communications/ promotions/ moderation/ search/
+│   ├── web/             page views, queries, template tags
+│   ├── tests/           one folder of tests per app
+│   ├── media/           public uploads (git-ignored)
+│   ├── private_media/   digital files and documents (git-ignored)
+│   └── manage.py
 ├── frontend/
-│   ├── templates/
-│   │   ├── base.html
-│   │   ├── accounts/
-│   │   ├── marketplace/
-│   │   ├── auctions/
-│   │   ├── buyer/
-│   │   ├── seller/
-│   │   └── admin_dashboard/
-│   └── static/
-│       ├── css/
-│       ├── js/
-│       └── images/
-├── .gitignore
+│   ├── templates/       base, includes, components, marketplace, auctions, buyer, seller, staff, pages
+│   └── static/          css, js, images
 ├── README.md
 └── DATABASE_SCHEMA.md
 ```
@@ -468,6 +444,14 @@ Open `http://127.0.0.1:8000/` in a browser.
 The completed BidSphere application will provide a functional online auction marketplace with buyer and seller accounts, physical and digital product listings, auction creation and approval, bidding and automatic bidding, auction scheduling and expiry, winner selection, orders, cash payment records, physical and digital delivery workflows, messaging, notifications, reviews, promotions, dispute resolution, and administrative dashboards.
 
 The goal is to deliver a well-structured, user-friendly, demonstrable Django application showcasing relational database design, backend development, frontend development, authentication, and practical business logic.
+
+## 16. Known limitations
+
+- There is no password-reset by email; users can change their password while logged in.
+- Live prices refresh by polling every few seconds, not by websockets.
+- Auctions close only when `process_expired_auctions` runs.
+- Dispute attachments can be added in the admin, not yet on the dispute page.
+- Payments are recorded by sellers; BidSphere does not verify them.
 
 ---
 

@@ -1,4 +1,4 @@
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -195,3 +195,22 @@ def seller_documents(request):
             seller.save()
     results = seller.documents.values("id", "document_type", "status", "admin_note")
     return JsonResponse({"results": list(results)})
+
+@api_view(["POST"])
+def change_password(request):
+    user = request.user
+    current = str(request.data.get("current_password", ""))
+    new = str(request.data.get("new_password", ""))
+    confirm = str(request.data.get("confirm_password", ""))
+    if not user.check_password(current):
+        raise ValidationError({"current_password": "Your current password is wrong."})
+    if new != confirm:
+        raise ValidationError({"confirm_password": "The two passwords do not match."})
+    try:
+        validate_password(new, user)
+    except ValidationError as error:
+        raise ValidationError({"new_password": error.messages})
+    user.set_password(new)
+    user.save()
+    update_session_auth_hash(request, user)
+    return JsonResponse({"ok": True})

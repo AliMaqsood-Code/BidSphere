@@ -13,4 +13,5 @@ urlpatterns = [
     path("seller/", views.become_seller),
     path("seller/logo/", views.seller_logo),
     path("seller/documents/", views.seller_documents),
+    path("password/", views.change_password),
 ]
