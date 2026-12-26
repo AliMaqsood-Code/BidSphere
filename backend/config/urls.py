@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import include, path
-
+from web import live as live_api
 from . import dashboard
 
 urlpatterns = [
@@ -18,4 +18,5 @@ urlpatterns = [
     path("api/", include("promotions.urls")),
     path("api/admin/", include("moderation.admin_urls")),
     path("", include("web.urls")),
+    path("api/live/", live_api.live),
 ]

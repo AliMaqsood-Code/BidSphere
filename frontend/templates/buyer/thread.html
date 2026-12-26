@@ -6,7 +6,7 @@
 <div class="dash-head"><div><h1>{{ with }}</h1>
   <p class="muted mb-0">{{ conversation.subject|default:"Conversation" }}{% if link %} · <a href="{{ link }}">View {% if "/orders/" in link %}order{% else %}auction{% endif %}</a>{% endif %}</p></div></div>
 <section class="panel">
-  <div class="thread">
+  <div class="thread" id="thread" data-id="{{ conversation.pk }}" data-last="{{ last_id }}">
     {% for line in lines %}
     <div class="bubble{% if line.mine %} is-mine{% endif %}"><strong>{{ line.who }}</strong><p>{{ line.text }}</p><span class="muted small">{{ line.at|ago }}</span></div>
     {% empty %}<p class="muted">No messages yet.</p>{% endfor %}

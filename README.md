@@ -448,7 +448,7 @@ The goal is to deliver a well-structured, user-friendly, demonstrable Django app
 ## 16. Known limitations
 
 - There is no password-reset by email; users can change their password while logged in.
-- Live prices refresh by polling every few seconds, not by websockets.
+- Live updates use a light 5-second poll (`/api/live/`) while a tab is visible, not websockets. Prices, badges, chat and order status refresh on their own, but a change can take up to 5 seconds to appear.
 - Auctions close only when `process_expired_auctions` runs.
 - Dispute attachments can be added in the admin, not yet on the dispute page.
 - Payments are recorded by sellers; BidSphere does not verify them.

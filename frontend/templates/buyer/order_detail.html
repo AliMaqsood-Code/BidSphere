@@ -2,6 +2,7 @@
 {% load ui %}
 {% block title %}Order {{ order.order_number }}{% endblock %}
 {% block panel %}
+<div data-live-order="{{ order.pk }}" data-status="{{ order.status }}" hidden></div>
 <a href="/buyer/orders/" class="back-link"><i class="bi bi-arrow-left"></i> All orders</a>
 <div class="dash-head">
   <div><h1>Order {{ order.order_number }}</h1>

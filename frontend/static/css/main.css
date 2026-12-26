@@ -590,3 +590,6 @@ body { overflow-x: clip; }
   .icon-btn { min-width: 44px; height: 44px; }
   .form-control, .form-select { font-size: 16px; }
 }
+/* ===== Live updates ===== */
+.price-flash { animation: price-flash 1.4s ease-out; border-radius: 6px; }
+@keyframes price-flash { from { background: rgba(var(--green-rgb), .4); } to { background: transparent; } }

@@ -1,5 +1,5 @@
 {% load ui %}
-<article class="auction-card" data-status="{{ card.status }}">
+<article class="auction-card" data-id="{{ card.id }}" data-status="{{ card.status }}"{% if card.demo %} data-demo="1"{% endif %}>
   <a class="auction-card__media" href="{{ card.url }}" tabindex="-1" aria-hidden="true">
     {% if card.image %}
     <img src="{{ card.image }}" alt="" loading="lazy">
@@ -22,12 +22,12 @@
     <h3 class="auction-card__title"><a href="{{ card.url }}">{{ card.title }}</a></h3>
     <div class="auction-card__stats">
       <div>
-        <span class="stat-label">{% if card.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
-        <span class="price">{{ card.price|pkr }}</span>
+        <span class="stat-label js-label">{% if card.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
+        <span class="price js-price">{{ card.price|pkr }}</span>
       </div>
       <div class="text-end">
         {% include "components/countdown.html" with status=card.status end_at=card.end_at start_at=card.start_at %}
-        <span class="stat-label">{{ card.bid_count }} bid{{ card.bid_count|pluralize }}</span>
+        <span class="stat-label js-bids">{{ card.bid_count }} bid{{ card.bid_count|pluralize }}</span>
       </div>
     </div>
   </div>
