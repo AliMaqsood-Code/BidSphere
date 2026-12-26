@@ -1,0 +1,1 @@
+the only issue we have right is now that the images are not loading on the frontend
