@@ -1,0 +1,15 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Reviews{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Reviews</h1><p class="muted mb-0">What buyers say about your store. You can reply once to each review.</p></div></div>
+{% for row in rows %}
+<article class="panel review"><div class="d-flex justify-content-between flex-wrap gap-1"><span>{{ row.review.rating|stars }} <strong class="ms-1">{{ row.who }}</strong></span><span class="muted small">{{ row.review.created_at|ago }} · {{ row.review.order.order_number }}</span></div>
+  {% if row.review.comment %}<p class="mb-2">{{ row.review.comment }}</p>{% endif %}
+  {% if row.reply %}<p class="review-reply mb-0"><i class="bi bi-arrow-return-right"></i> <strong>Your reply:</strong> {{ row.reply }}</p>
+  {% else %}<form data-api="/api/reviews/{{ row.review.pk }}/response/" data-success="Reply posted.">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <label class="visually-hidden" for="r-{{ row.review.pk }}">Your reply</label><textarea class="form-control" id="r-{{ row.review.pk }}" name="response" rows="2" required placeholder="Thank the buyer or address their concern"></textarea>
+    <button class="btn btn-outline-primary btn-sm mt-2" type="submit">Post reply</button></form>{% endif %}</article>
+{% empty %}{% include "components/empty_state.html" with icon="star" title="No reviews yet" text="Reviews appear after buyers complete an order." %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Reviews{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Reviews</h1><p class="muted mb-0">Honest reviews help other buyers and good sellers.</p></div></div>
+<section class="panel">
+  <h2>Waiting for your review</h2>
+  {% for row in waiting %}
+  <a class="line-item" href="/buyer/orders/{{ row.order.pk }}/">
+    <span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+    <span class="line-body"><strong>{{ row.title }}</strong><span class="muted">{{ row.order.seller.store_name }} · {{ row.order.order_number }}</span></span>
+    <span class="btn btn-primary btn-sm">Write review</span>
+  </a>
+  {% empty %}<p class="muted mb-0"><i class="bi bi-check-circle text-success"></i> Nothing waiting. Thank you!</p>{% endfor %}
+</section>
+<section class="panel">
+  <h2>Your reviews</h2>
+  {% for item in given %}
+  <article class="review">
+    <div class="d-flex justify-content-between flex-wrap gap-1"><span>{{ item.review.rating|stars }} <strong class="ms-1">{{ item.review.seller.store_name }}</strong></span><span class="muted small">{{ item.review.created_at|ago }}</span></div>
+    {% if item.review.comment %}<p class="mb-1">{{ item.review.comment }}</p>{% endif %}
+    {% if item.reply %}<p class="review-reply"><i class="bi bi-arrow-return-right"></i> <strong>Seller reply:</strong> {{ item.reply }}</p>{% endif %}
+  </article>
+  {% empty %}<p class="muted mb-0">You haven't written any reviews yet.</p>{% endfor %}
+</section>
+{% endblock %}

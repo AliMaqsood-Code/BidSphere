@@ -1,0 +1,9 @@
+<section class="container-xl section" id="{{ section_id }}">
+  <div class="section-head">
+    <div><span class="eyebrow">{{ eyebrow }}</span><h2>{{ title }}</h2></div>
+    <a href="{{ link }}">View all <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="auction-grid">
+    {% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}
+  </div>
+</section>

@@ -1,0 +1,96 @@
+{% load ui %}
+<header class="site-header">
+  <div class="container-xl header-main">
+    <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#mobile-menu" aria-controls="mobile-menu" aria-label="Open menu">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <a class="brand" href="/" aria-label="BidSphere home">
+      <span class="brand-mark"><i class="bi bi-hammer"></i></span>
+      <span class="brand-name">Bid<span>Sphere</span></span>
+    </a>
+
+    <nav class="main-nav d-none d-lg-flex" aria-label="Main">
+      <a href="/auctions/" class="{% if request.path|startswith:'/auctions' %}is-active{% endif %}">Auctions</a>
+      <a href="/collections/" class="{% if request.path|startswith:'/collections' %}is-active{% endif %}">Collections</a>
+    </nav>
+
+    <form class="header-search" action="/auctions/" method="get" role="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="header-q">Search auctions</label>
+      <input id="header-q" name="q" type="search" value="{{ request.GET.q }}"
+             placeholder="Search auctions, brands and categories" autocomplete="off">
+    </form>
+
+    <div class="header-actions">
+      <a class="icon-btn d-none d-sm-inline-flex" href="/buyer/watchlist/" aria-label="Watchlist">
+        <i class="bi bi-heart"></i>
+      </a>
+      {% if user.is_authenticated %}
+      <a class="icon-btn d-none d-sm-inline-flex position-relative" href="/buyer/notifications/"
+         aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+        <i class="bi bi-bell"></i>
+        {% if unread_count %}<span class="notif-dot">{{ unread_count }}</span>{% endif %}
+      </a>
+      {% endif %}
+
+      <div class="dropdown">
+        <button class="account-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+          <i class="bi bi-person-circle"></i>
+          <span class="d-none d-md-inline">{% if user.is_authenticated %}{{ user.first_name|default:user.username }}{% else %}Account{% endif %}</span>
+          <i class="bi bi-chevron-down small d-none d-md-inline"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          {% if user.is_authenticated %}
+          <li><h6 class="dropdown-header">{{ user.email }}</h6></li>
+          <li><a class="dropdown-item" href="/buyer/"><i class="bi bi-grid"></i> My dashboard</a></li>
+          {% if has_store %}
+          <li><a class="dropdown-item" href="/seller/"><i class="bi bi-shop"></i> Seller dashboard</a></li>
+          {% else %}
+          <li><a class="dropdown-item" href="/seller/start/"><i class="bi bi-shop"></i> Become a seller</a></li>
+          {% endif %}
+          {% if user.is_staff %}
+          <li><a class="dropdown-item" href="/staff/"><i class="bi bi-shield-check"></i> Administration</a></li>
+          {% endif %}
+          {% else %}
+          <li><a class="dropdown-item" href="/login/?next={{ request.get_full_path|urlencode }}"><i class="bi bi-box-arrow-in-right"></i> Log in</a></li>
+          <li><a class="dropdown-item" href="/register/"><i class="bi bi-person-plus"></i> Create account</a></li>
+          {% endif %}
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item" type="button" data-theme-toggle><i class="bi bi-moon-stars"></i> <span class="theme-label">Dark mode</span></button></li>
+          {% if user.is_authenticated %}
+          <li><button class="dropdown-item" type="button" data-action="logout"><i class="bi bi-box-arrow-right"></i> Log out</button></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% include "includes/category_nav.html" %}
+</header>
+
+<div class="offcanvas offcanvas-start" tabindex="-1" id="mobile-menu" aria-labelledby="mobile-menu-title">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5" id="mobile-menu-title">Menu</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <nav class="mobile-links" aria-label="Mobile">
+      <a href="/auctions/"><i class="bi bi-hammer"></i> All auctions</a>
+      <a href="/collections/"><i class="bi bi-stars"></i> Collections</a>
+      <a href="/buyer/watchlist/"><i class="bi bi-heart"></i> Watchlist</a>
+      {% if user.is_authenticated %}
+      <a href="/buyer/"><i class="bi bi-grid"></i> My dashboard</a>
+      {% else %}
+      <a href="/login/"><i class="bi bi-box-arrow-in-right"></i> Log in</a>
+      <a href="/register/"><i class="bi bi-person-plus"></i> Create account</a>
+      {% endif %}
+    </nav>
+    <h3 class="mobile-heading">Categories</h3>
+    <nav class="mobile-links" aria-label="Categories">
+      {% for category in nav_categories %}
+      <a href="/auctions/?category={{ category.pk }}">{{ category.name }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</div>

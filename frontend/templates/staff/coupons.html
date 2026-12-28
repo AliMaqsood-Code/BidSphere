@@ -1,0 +1,39 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}Coupons{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Coupons</h1><p class="muted mb-0">Codes buyers enter on an order. Discounts apply to the winning bid only.</p></div>
+  <button class="btn btn-primary" type="button" data-crud-new><i class="bi bi-plus-lg"></i> New coupon</button></div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Code</th><th>Status</th><th>Discount</th><th>Minimum order</th><th>Used</th><th>Valid</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}<tr class="coupon-row">
+    <td><strong>{{ row.c.code }}</strong></td>
+    <td><span class="state state--{{ row.cls }}">{{ row.status }}</span></td>
+    <td>{% if row.c.discount_type == "percentage" %}{{ row.c.discount_value|floatformat:"-2" }}%{% if row.c.maximum_discount %} (max {{ row.c.maximum_discount|pkr }}){% endif %}{% else %}{{ row.c.discount_value|pkr }}{% endif %}</td>
+    <td>{{ row.c.minimum_order_amount|pkr }}</td>
+    <td>{{ row.used }}{% if row.c.usage_limit %} / {{ row.c.usage_limit }}{% endif %}</td>
+    <td class="small">{{ row.c.starts_at|date:"j M Y" }} to {{ row.c.ends_at|date:"j M Y" }}</td>
+    <td class="text-end text-nowrap">
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-crud-edit data-id="{{ row.c.pk }}" data-code="{{ row.c.code }}" data-discount_type="{{ row.c.discount_type }}" data-discount_value="{{ row.c.discount_value|stringformat:'s' }}" data-minimum_order_amount="{{ row.c.minimum_order_amount|stringformat:'s' }}" data-maximum_discount="{{ row.c.maximum_discount|default_if_none:''|stringformat:'s' }}" data-usage_limit="{{ row.c.usage_limit|default_if_none:''|stringformat:'s' }}" data-per_user_limit="{{ row.c.per_user_limit }}" data-starts_at="{{ row.c.starts_at|date:'c' }}" data-ends_at="{{ row.c.ends_at|date:'c' }}" data-is_active="{% if row.c.is_active %}1{% else %}0{% endif %}">Edit</button>
+      <button class="btn btn-outline-{% if row.c.is_active %}danger{% else %}primary{% endif %} btn-sm" type="button" data-click-api="/api/admin/coupons/{{ row.c.pk }}/" data-method="PATCH" data-json='{"is_active": {% if row.c.is_active %}false{% else %}true{% endif %}}' data-confirm="{% if row.c.is_active %}Disable{% else %}Enable{% endif %} this coupon?" data-confirm-button="{% if row.c.is_active %}Disable{% else %}Enable{% endif %}" data-danger="{% if row.c.is_active %}1{% else %}0{% endif %}">{% if row.c.is_active %}Disable{% else %}Enable{% endif %}</button></td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% include "components/empty_state.html" with icon="ticket-perforated" title="No coupons yet" text="Create a code to offer buyers a discount." %}{% endif %}
+<div class="modal fade" id="crud-modal" tabindex="-1" aria-labelledby="crud-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content" id="crud-form" data-endpoint="/api/admin/coupons/" data-noun="coupon" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="crud-title">New coupon</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="alert alert-danger form-alert d-none" role="alert"></div><div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="f-code">Code</label><input class="form-control text-uppercase" id="f-code" name="code" required><div class="invalid-feedback" data-error-for="code"></div></div>
+      <div class="col-md-4"><label class="form-label" for="f-type">Type</label><select class="form-select" id="f-type" name="discount_type"><option value="percentage">Percentage</option><option value="fixed">Fixed amount (PKR)</option></select></div>
+      <div class="col-md-4"><label class="form-label" for="f-value">Value</label><input class="form-control" id="f-value" name="discount_value" type="number" min="0" step="any" required><div class="invalid-feedback" data-error-for="discount_value"></div></div>
+      <div class="col-md-4"><label class="form-label" for="f-min">Minimum order (PKR)</label><input class="form-control" id="f-min" name="minimum_order_amount" type="number" min="0" step="any" value="0"></div>
+      <div class="col-md-4"><label class="form-label" for="f-max">Maximum discount (optional)</label><input class="form-control" id="f-max" name="maximum_discount" type="number" min="0" step="any"></div>
+      <div class="col-md-4"><label class="form-label" for="f-limit">Total uses (optional)</label><input class="form-control" id="f-limit" name="usage_limit" type="number" min="1"></div>
+      <div class="col-md-4"><label class="form-label" for="f-per">Uses per user</label><input class="form-control" id="f-per" name="per_user_limit" type="number" min="1" value="1"></div>
+      <div class="col-md-4"><label class="form-label" for="f-start">Starts</label><input class="form-control" id="f-start" name="starts_at" type="datetime-local" data-days="0" required></div>
+      <div class="col-md-4"><label class="form-label" for="f-end">Ends</label><input class="form-control" id="f-end" name="ends_at" type="datetime-local" data-days="30" required><div class="invalid-feedback" data-error-for="ends_at"></div></div>
+      <div class="col-12 form-check ms-2"><input class="form-check-input" type="checkbox" id="f-active" name="is_active" checked><label class="form-check-label" for="f-active">Active</label></div></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/admin_crud.js' %}"></script>{% endblock %}

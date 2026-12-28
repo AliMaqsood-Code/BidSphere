@@ -1,0 +1,23 @@
+{% extends "buyer/base.html" %}
+{% load static %}
+{% block title %}Verification{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Verification</h1><p class="muted mb-0">A moderator reviews your documents before your auctions can go live.</p></div>
+  <span class="state state--{% if seller.verification_status == 'approved' %}completed{% elif seller.verification_status == 'rejected' %}cancelled{% else %}pending_payment{% endif %}">{{ seller.get_verification_status_display }}</span></div>
+{% if seller.verification_status == "approved" %}<div class="callout callout--done"><i class="bi bi-patch-check-fill"></i><span>Your store is verified. Buyers see a verified badge next to your name.</span></div>{% endif %}
+<section class="panel"><h2>Your documents</h2>
+  {% for d in documents %}<div class="line-item"><span class="line-body"><strong>{{ d.document_type }}</strong>{% if d.admin_note %}<span class="muted">{{ d.admin_note }}</span>{% endif %}</span>
+    <span class="state state--{% if d.status == 'approved' %}completed{% elif d.status == 'rejected' %}cancelled{% else %}pending_payment{% endif %}">{{ d.get_status_display }}</span></div>
+  {% empty %}<p class="muted mb-0">No documents uploaded yet.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Upload a document</h2>
+  <form id="document-form"><div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="document_type">Type</label><select class="form-select" id="document_type" name="document_type">{% for t in document_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+      <div class="col-md-8"><label class="form-label" for="doc-file">File (PDF, JPG or PNG, up to 5 MB)</label><input class="form-control" id="doc-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+    </div>
+    <p class="form-text">Documents are private. Only moderators can open them.</p>
+    <button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Upload</button></form>
+</section>
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/seller.js' %}"></script>{% endblock %}

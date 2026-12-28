@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Collections{% endblock %}
+{% block content %}
+<div class="container-xl pb-4">
+  {% include "includes/breadcrumbs.html" %}
+  <div class="page-head">
+    <span class="eyebrow">Curated for you</span>
+    <h1>Collections</h1>
+    <p class="muted mb-0">Hand-picked groups of auctions, chosen by the BidSphere team.</p>
+  </div>
+  {% if tiles %}
+  <div class="collection-grid">
+    {% for tile in tiles %}{% include "components/collection_tile.html" %}{% endfor %}
+  </div>
+  {% else %}
+  {% include "components/empty_state.html" with icon="stars" title="No collections yet" text="Check back soon for curated picks." action_url="/auctions/" action_label="Browse auctions" %}
+  {% endif %}
+</div>
+{% endblock %}

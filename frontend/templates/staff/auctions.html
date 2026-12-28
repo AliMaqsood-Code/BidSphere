@@ -1,0 +1,29 @@
+{% extends "buyer/base.html" %}
+{% load ui static %}
+{% block title %}Auction approvals{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Auction approvals</h1><p class="muted mb-0">Review listings before they reach buyers. Open a listing to see exactly what buyers will see.</p></div>
+  <form class="d-flex gap-2" method="get"><input type="hidden" name="tab" value="{{ tab }}"><label class="visually-hidden" for="q">Search</label>
+    <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Title or store"><button class="btn btn-outline-secondary" type="submit">Search</button></form></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ label }} <span class="count">{{ counts|attr:key }}</span></a>{% endfor %}</div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Listing</th><th>Seller</th><th>Starting price</th><th>Dates</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td><a class="line-item p-0 border-0" href="/auctions/{{ row.a.pk }}/" target="_blank" rel="noopener"><span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+      <span class="line-body"><strong>{{ row.a.title }}</strong><span class="muted small">{{ row.a.product.get_product_type_display }} · {{ row.a.bid_count }} bid{{ row.a.bid_count|pluralize }}</span></span></a></td>
+    <td><a href="/staff/sellers/{{ row.a.seller.pk }}/">{{ row.a.seller.store_name }}</a></td>
+    <td class="price">{{ row.a.starting_price|pkr }}</td>
+    <td class="small">{{ row.a.start_at|date:"j M, g:i A" }}<br>{{ row.a.end_at|date:"j M, g:i A" }}</td>
+    <td>{% include "components/status_badge.html" with status=row.a.status %}</td>
+    <td class="text-end text-nowrap">
+      {% if row.a.status == "pending" %}
+      <button class="btn btn-primary btn-sm" type="button" data-click-api="/api/admin/auctions/{{ row.a.pk }}/approve/" data-method="POST" data-confirm="Approve this listing?" data-confirm-button="Approve" data-danger="0">Approve</button>
+      <button class="btn btn-outline-danger btn-sm" type="button" data-reason-url="/api/admin/auctions/{{ row.a.pk }}/reject/" data-reason-title="Reject this listing" data-reason-label="Reason (the seller will see this)" data-reason-button="Reject">Reject</button>
+      {% elif row.a.status == "scheduled" or row.a.status == "active" %}
+      <button class="btn btn-outline-danger btn-sm" type="button" data-reason-url="/api/admin/auctions/{{ row.a.pk }}/cancel/" data-reason-title="Cancel this auction" data-reason-label="Reason for cancelling" data-reason-button="Cancel auction">Cancel</button>
+      {% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{% include "components/empty_state.html" with icon="check2-circle" title="Nothing in this queue" text="You're all caught up here." %}{% endif %}
+{% include "includes/reason_modal.html" %}
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/staff.js' %}"></script>{% endblock %}

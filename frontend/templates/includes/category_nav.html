@@ -1,0 +1,10 @@
+<nav class="category-nav d-none d-md-block" aria-label="Categories">
+  <div class="container-xl">
+    <ul>
+      <li><a href="/auctions/">All auctions</a></li>
+      {% for category in nav_categories %}
+      <li><a href="/auctions/?category={{ category.pk }}">{{ category.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</nav>

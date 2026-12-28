@@ -1,0 +1,20 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Won auctions{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Won auctions</h1>
+  <p class="muted mb-0">Winning is the first step. Each win becomes an order that you complete by paying the seller in cash.</p></div></div>
+{% for row in rows %}
+<a class="line-item won-item" href="/buyer/orders/{{ row.order.pk }}/">
+  <span class="line-thumb lg">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+  <span class="line-body">
+    <strong>{{ row.title }}</strong>
+    <span class="muted">Won for {{ row.order.subtotal|pkr }} · Order {{ row.order.order_number }}</span>
+    <span class="next-step is-{{ row.kind }}"><i class="bi bi-{% if row.kind == 'action' %}arrow-right-circle-fill{% elif row.kind == 'done' %}check-circle-fill{% else %}hourglass-split{% endif %}"></i> {{ row.step }}</span>
+  </span>
+  <span class="state state--{{ row.order.status }}">{{ row.order.get_status_display }}</span>
+</a>
+{% empty %}
+{% include "components/empty_state.html" with icon="trophy" title="No wins yet" text="When you win an auction, it shows up here with your next step." action_url="/auctions/" action_label="Browse auctions" %}
+{% endfor %}
+{% endblock %}

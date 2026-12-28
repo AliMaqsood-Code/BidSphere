@@ -1,0 +1,31 @@
+{% extends "pages/base_page.html" %}
+{% block title %}Auction rules{% endblock %}
+{% block eyebrow %}Fair play{% endblock %}
+{% block heading %}Auction rules{% endblock %}
+{% block body %}
+<p class="lead muted">The same rules apply to every auction on BidSphere. The server checks every bid, whatever your screen shows.</p>
+<h2>Listings</h2>
+<ul><li>Every listing is reviewed and approved by a moderator before buyers can see it.</li>
+<li>Sellers must be verified. Suspended sellers cannot list or sell.</li>
+<li>Prohibited, counterfeit or misleading items are removed, and the seller may be suspended.</li></ul>
+<h2>Bidding</h2>
+<ul><li>You must be logged in to bid. Sellers cannot bid on their own auctions.</li>
+<li>The first bid must be at least the starting price. Every later bid must beat the current price by at least the bid increment.</li>
+<li><strong>Bids cannot be withdrawn</strong> once placed.</li>
+<li>With automatic bidding, BidSphere bids for you up to your maximum. If two maximums are equal, the earlier one wins.</li>
+<li>Accounts restricted by moderators cannot bid.</li></ul>
+<h2>Ending and winning</h2>
+<ul><li>Bidding closes at the end time shown on the auction.</li>
+<li>Some sellers turn on auto-extension. A bid placed close to the end then adds a short time to the auction, up to a limit the listing states.</li>
+<li>The highest valid bid wins. If the seller set a <strong>reserve price</strong> and bidding ends below it, the item is not sold.</li>
+<li>The winner receives an order. No order is created for unsold auctions.</li></ul>
+<h2>Payment and delivery</h2>
+<ul><li>All payments are made in cash directly to the seller: on delivery, on collection, or in person for digital products.</li>
+<li>BidSphere is not an escrow service and does not hold or guarantee payments.</li>
+<li>Digital files unlock only after the seller records your cash payment.</li>
+<li>Coupons reduce the winning bid on the order. They never change bid amounts.</li></ul>
+<h2>Problems and returns</h2>
+<ul><li>Either side can open a dispute on an order. A moderator reviews it and records a resolution.</li>
+<li>Buyers can request a return for completed physical orders. The seller or a moderator reviews the request.</li>
+<li>Moderators can cancel auctions, restrict bidders and suspend sellers where rules are broken. Every moderator action is logged.</li></ul>
+{% endblock %}

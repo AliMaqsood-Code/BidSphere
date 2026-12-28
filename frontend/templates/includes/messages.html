@@ -1,0 +1,5 @@
+{% if messages %}
+<div hidden id="django-messages">
+  {% for message in messages %}<span data-level="{{ message.level_tag }}">{{ message }}</span>{% endfor %}
+</div>
+{% endif %}

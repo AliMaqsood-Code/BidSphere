@@ -1,0 +1,7 @@
+<nav aria-label="Breadcrumb" class="pt-3">
+  <ol class="crumbs">
+    {% for label, url in crumbs %}
+    <li>{% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<span aria-current="page">{{ label }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>

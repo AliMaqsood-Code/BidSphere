@@ -1,0 +1,20 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Notifications{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Notifications</h1><p class="muted mb-0">Your latest 50 updates.</p></div>
+  <form data-api="/api/notifications/read-all/" data-success="All caught up."><button class="btn btn-outline-secondary" type="submit">Mark all as read</button></form></div>
+{% for row in rows %}
+<div class="notice{% if not row.n.is_read %} is-unread{% endif %}">
+  <span class="notice-dot" aria-hidden="true"></span>
+  <div class="flex-grow-1">
+    <strong>{{ row.n.title }}</strong>{% if not row.n.is_read %}<span class="visually-hidden"> (unread)</span>{% endif %}
+    <p class="mb-0">{{ row.n.message }}</p>
+    <span class="muted small">{{ row.n.created_at|ago }}</span>
+  </div>
+  {% if row.link %}<a class="btn btn-outline-secondary btn-sm" href="{{ row.link }}">View</a>{% endif %}
+</div>
+{% empty %}
+{% include "components/empty_state.html" with icon="bell" title="No notifications yet" text="Bids, orders and messages will show up here." %}
+{% endfor %}
+{% endblock %}

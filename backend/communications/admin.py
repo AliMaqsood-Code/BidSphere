@@ -1,3 +1,10 @@
 from django.contrib import admin
 
-# Register your models here.
+from . import models
+
+admin.site.register(
+    [
+        models.Conversation, models.Message, models.Notification,
+        models.NotificationPreference, models.Review, models.ReviewResponse,
+    ]
+)

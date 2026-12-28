@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-xl pb-5">
+  {% include "includes/breadcrumbs.html" %}
+  <div class="page-layout">
+    <article class="page-article">
+      <span class="eyebrow">{% block eyebrow %}{% endblock %}</span>
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% block body %}{% endblock %}
+    </article>
+    <aside class="page-links" aria-label="Help and policies">
+      <h2>Help and policies</h2>
+      <a href="/help/" class="{% if request.path == '/help/' %}is-active{% endif %}">Help centre</a>
+      <a href="/auction-rules/" class="{% if request.path == '/auction-rules/' %}is-active{% endif %}">Auction rules</a>
+      <a href="/terms/" class="{% if request.path == '/terms/' %}is-active{% endif %}">Terms of use</a>
+      <a href="/privacy/" class="{% if request.path == '/privacy/' %}is-active{% endif %}">Privacy</a>
+      <a href="/about/" class="{% if request.path == '/about/' %}is-active{% endif %}">About BidSphere</a>
+      <a href="/contact/" class="{% if request.path == '/contact/' %}is-active{% endif %}">Contact</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

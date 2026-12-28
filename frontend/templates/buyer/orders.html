@@ -1,0 +1,20 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Orders{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Orders</h1><p class="muted mb-0">Payment, delivery and downloads for everything you've won.</p></div></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}">{{ label }}</a>{% endfor %}</div>
+{% for row in rows %}
+<a class="line-item won-item" href="/buyer/orders/{{ row.order.pk }}/">
+  <span class="line-thumb lg">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+  <span class="line-body">
+    <strong>{{ row.title }}</strong>
+    <span class="muted">{{ row.order.order_number }} · {{ row.order.seller.store_name }} · {{ row.order.total_amount|pkr }}</span>
+    <span class="next-step is-{{ row.kind }}"><i class="bi bi-{% if row.kind == 'action' %}arrow-right-circle-fill{% elif row.kind == 'done' %}check-circle-fill{% else %}hourglass-split{% endif %}"></i> {{ row.step }}</span>
+  </span>
+  <span class="state state--{{ row.order.status }}">{{ row.order.get_status_display }}</span>
+</a>
+{% empty %}
+{% include "components/empty_state.html" with icon="box-seam" title="No orders here" text="Orders appear after you win an auction." action_url="/auctions/" action_label="Browse auctions" %}
+{% endfor %}
+{% endblock %}

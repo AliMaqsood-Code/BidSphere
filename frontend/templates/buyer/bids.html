@@ -1,0 +1,26 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}My bids{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>My bids</h1><p class="muted mb-0">Every auction you have bid on.</p></div></div>
+<div class="tabs" role="tablist">
+  {% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}">{{ label }} <span class="count">{{ counts|attr:key }}</span></a>{% endfor %}
+</div>
+{% if rows %}
+<div class="table-responsive"><table class="table align-middle dash-table">
+  <thead><tr><th>Auction</th><th>Your highest bid</th><th>Current bid</th><th>Status</th><th>Time</th><th></th></tr></thead>
+  <tbody>{% for row in rows %}
+    <tr>
+      <td><a class="line-item p-0 border-0" href="/auctions/{{ row.id }}/">
+        <span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+        <span class="line-body"><strong>{{ row.auction.title }}</strong><span class="muted">{{ row.my_count }} bid{{ row.my_count|pluralize }} from you</span></span></a></td>
+      <td class="price">{{ row.my_max|pkr }}</td>
+      <td class="price">{{ row.price|pkr }}</td>
+      <td>{% include "components/bid_state.html" with state=row.state label=row.label %}</td>
+      <td>{% if row.live %}{% include "components/countdown.html" with status="active" end_at=row.end_at start_at=row.auction.start_at %}{% else %}<span class="muted">Ended {{ row.end_at|date:"j M" }}</span>{% endif %}</td>
+      <td class="text-end">{% if row.live and row.state == "outbid" %}<a class="btn btn-primary btn-sm" href="/auctions/{{ row.id }}/bid/">Bid again</a>{% else %}<a class="btn btn-outline-secondary btn-sm" href="/auctions/{{ row.id }}/">View</a>{% endif %}</td>
+    </tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% include "components/empty_state.html" with icon="hammer" title="Nothing here yet" text="Auctions you bid on will appear here." action_url="/auctions/" action_label="Browse auctions" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "buyer/base.html" %}
+{% load static %}
+{% block title %}Brands{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Brands</h1><p class="muted mb-0">Optional brand tags on products.</p></div>
+  <button class="btn btn-primary" type="button" data-crud-new><i class="bi bi-plus-lg"></i> New brand</button></div>
+<div class="panel p-0">{% for b in rows %}
+  <div class="line-item px-3 brand-row"><span class="line-body"><strong>{{ b.name }}</strong><span class="muted small">{{ b.n }} product{{ b.n|pluralize }}</span></span>
+    {% if not b.is_active %}<span class="state state--cancelled">Disabled</span>{% endif %}
+    <button class="btn btn-outline-secondary btn-sm" type="button" data-crud-edit data-id="{{ b.pk }}" data-name="{{ b.name }}" data-description="{{ b.description }}" data-is_active="{% if b.is_active %}1{% else %}0{% endif %}">Edit</button>
+    <button class="btn btn-outline-{% if b.is_active %}danger{% else %}primary{% endif %} btn-sm" type="button" data-click-api="/api/admin/brands/{{ b.pk }}/" data-method="PATCH" data-json='{"is_active": {% if b.is_active %}false{% else %}true{% endif %}}' data-confirm="{% if b.is_active %}Disable{% else %}Enable{% endif %} this brand?" data-confirm-button="{% if b.is_active %}Disable{% else %}Enable{% endif %}" data-danger="{% if b.is_active %}1{% else %}0{% endif %}">{% if b.is_active %}Disable{% else %}Enable{% endif %}</button></div>
+{% empty %}<p class="p-3 muted mb-0">No brands yet.</p>{% endfor %}</div>
+<div class="modal fade" id="crud-modal" tabindex="-1" aria-labelledby="crud-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="crud-form" data-endpoint="/api/admin/brands/" data-noun="brand" novalidate>
+    <div class="modal-header"><h2 class="modal-title h5" id="crud-title">New brand</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body"><div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <div class="mb-3"><label class="form-label" for="f-name">Name</label><input class="form-control" id="f-name" name="name" required><div class="invalid-feedback" data-error-for="name"></div></div>
+      <div class="mb-3"><label class="form-label" for="f-description">Description</label><textarea class="form-control" id="f-description" name="description" rows="2"></textarea></div>
+      <div class="form-check"><input class="form-check-input" type="checkbox" id="f-active" name="is_active" checked><label class="form-check-label" for="f-active">Active</label></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save</button></div>
+  </form></div>
+</div>
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/admin_crud.js' %}"></script>{% endblock %}

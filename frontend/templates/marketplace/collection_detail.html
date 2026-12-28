@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ collection.title }}{% endblock %}
+{% block content %}
+<div class="container-xl pb-4">
+  {% include "includes/breadcrumbs.html" %}
+  <div class="collection-head">
+    {% if cover %}<img src="{{ cover }}" alt="" class="collection-head__img">{% endif %}
+    <div>
+      <span class="eyebrow">Collection</span>
+      <h1>{{ collection.title }}</h1>
+      {% if collection.description %}<p class="muted mb-0">{{ collection.description }}</p>{% endif %}
+    </div>
+  </div>
+  {% if cards %}
+  <div class="auction-grid">
+    {% for card in cards %}{% include "components/auction_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  {% include "components/empty_state.html" with icon="stars" title="Nothing here yet" text="This collection has no auctions at the moment." action_url="/auctions/" action_label="Browse auctions" %}
+  {% endif %}
+</div>
+{% endblock %}

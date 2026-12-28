@@ -1,0 +1,12 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Disputes{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Disputes</h1><p class="muted mb-0">Orders where the buyer and seller disagree.</p></div></div>
+<div class="tabs">{% for key, label in tabs %}<a class="tab{% if tab == key %} is-active{% endif %}" href="?tab={{ key }}">{{ label }}</a>{% endfor %}</div>
+{% for d in rows %}
+<a class="line-item won-item" href="/staff/disputes/{{ d.pk }}/"><span class="line-body"><strong>{{ d.order.order_number }} · {{ d.reason }}</strong>
+  <span class="muted">Opened by {{ d.opened_by.email }} · {{ d.created_at|ago }} · {{ d.order.seller.store_name }}</span></span>
+  <span class="state state--{% if d.status == 'resolved' %}completed{% elif d.status == 'rejected' %}cancelled{% else %}disputed{% endif %}">{{ d.get_status_display }}</span></a>
+{% empty %}{% include "components/empty_state.html" with icon="shield-check" title="No disputes here" text="Nothing needs your attention." %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "buyer/base.html" %}
+{% load static %}
+{% block title %}Store profile{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Store profile</h1><p class="muted mb-0">How buyers see your store. <a href="/sellers/{{ seller.pk }}/">View public page</a></p></div></div>
+<section class="panel"><h2>Details</h2>
+  <form data-api="/api/accounts/seller/" data-method="PATCH" data-success="Store updated.">
+    <div class="alert alert-danger form-alert d-none" role="alert"></div>
+    <div class="mb-3"><label class="form-label" for="store_name">Store name</label><input class="form-control" id="store_name" name="store_name" value="{{ seller.store_name }}" required><div class="invalid-feedback" data-error-for="store_name"></div></div>
+    <div class="mb-3"><label class="form-label" for="store_description">Description</label><textarea class="form-control" id="store_description" name="store_description" rows="4">{{ seller.store_description }}</textarea></div>
+    <button class="btn btn-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Save</button></form></section>
+<section class="panel"><h2>Logo</h2>
+  <div class="d-flex align-items-center gap-3 flex-wrap"><span class="seller-card__logo big">{% if seller.store_logo %}<img src="{{ seller.store_logo.url }}" alt="">{% else %}<i class="bi bi-shop"></i>{% endif %}</span>
+    <form id="logo-form" class="flex-grow-1"><div class="alert alert-danger form-alert d-none" role="alert"></div>
+      <label class="form-label" for="logo">Upload a logo (JPG or PNG, up to 2 MB)</label>
+      <div class="input-group"><input class="form-control" id="logo" name="logo" type="file" accept="image/*" required><button class="btn btn-outline-primary" type="submit"><span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span> Upload</button></div></form></div></section>
+<section class="panel"><h2>Verification</h2><p class="mb-0">Status: <strong>{{ seller.get_verification_status_display }}</strong>. <a href="/seller/verification/">Manage documents</a></p></section>
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/seller.js' %}"></script>{% endblock %}

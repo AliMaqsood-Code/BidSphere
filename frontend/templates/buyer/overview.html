@@ -1,0 +1,61 @@
+{% extends "buyer/base.html" %}
+{% load ui %}
+{% block title %}Your dashboard{% endblock %}
+{% block panel %}
+<div class="dash-head"><div><h1>Overview</h1><p class="muted mb-0">What needs your attention today.</p></div>
+  <a class="btn btn-primary" href="/auctions/">Browse auctions</a></div>
+
+<div class="stat-grid">
+  {% for stat in stats %}
+  <a class="stat-card" href="{{ stat.url }}"><i class="bi bi-{{ stat.icon }}"></i><strong>{{ stat.value }}</strong><span>{{ stat.label }}</span></a>
+  {% endfor %}
+</div>
+
+<section class="panel">
+  <h2>Needs your attention</h2>
+  {% for row in attention %}
+  <a class="line-item" href="/buyer/orders/{{ row.order.pk }}/">
+    <span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+    <span class="line-body"><strong>{{ row.title }}</strong><span class="muted">{{ row.step }}</span></span>
+    <i class="bi bi-chevron-right"></i>
+  </a>
+  {% endfor %}
+  {% for row in outbid %}
+  <a class="line-item" href="/auctions/{{ row.id }}/bid/">
+    <span class="line-thumb">{% if row.image %}<img src="{{ row.image }}" alt="">{% else %}<i class="bi bi-image"></i>{% endif %}</span>
+    <span class="line-body"><strong>{{ row.auction.title }}</strong><span class="muted">You were outbid. Current bid {{ row.price|pkr }}.</span></span>
+    <span class="btn btn-outline-primary btn-sm">Bid again</span>
+  </a>
+  {% endfor %}
+  {% if not attention and not outbid %}
+  <p class="muted mb-0"><i class="bi bi-check-circle text-success"></i> You're all caught up.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Your active bids</h2><a href="/buyer/bids/">All bids</a></div>
+  {% if live %}
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Auction</th><th>Your bid</th><th>Current</th><th>Status</th><th>Time left</th></tr></thead>
+    <tbody>{% for row in live %}
+      <tr><td><a href="/auctions/{{ row.id }}/">{{ row.auction.title }}</a></td>
+        <td class="price">{{ row.my_max|pkr }}</td><td class="price">{{ row.price|pkr }}</td>
+        <td>{% include "components/bid_state.html" with state=row.state label=row.label %}</td>
+        <td>{% include "components/countdown.html" with status="active" end_at=row.end_at start_at=row.auction.start_at %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+  {% include "components/empty_state.html" with icon="hammer" title="No active bids" text="Find something you love and place your first bid." action_url="/auctions/" action_label="Browse auctions" %}
+  {% endif %}
+</section>
+
+{% if recent_bids %}
+<section class="panel">
+  <h2>Recent activity</h2>
+  <ul class="plain-list mb-0">
+    {% for bid in recent_bids %}
+    <li><i class="bi bi-hammer"></i> You bid <strong>{{ bid.amount|pkr }}</strong> on <a href="/auctions/{{ bid.auction.pk }}/">{{ bid.auction.title }}</a> <span class="muted">· {{ bid.created_at|ago }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
